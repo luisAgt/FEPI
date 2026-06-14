@@ -16,7 +16,8 @@ import javax.persistence.Query;
  * @author XPxTBxLLX
  */
 public class UsersJpaController {
-    private EntityManagerFactory emf = Persistence.createEntityManagerFactory("AccescomPU");
+    private EntityManagerFactory emf = EMFSingleton.getEMF();
+    //private EntityManagerFactory emf = Persistence.createEntityManagerFactory("AccescomPU");
 
     public EntityManager getEntityManager() {
         return emf.createEntityManager();
@@ -135,4 +136,16 @@ public class UsersJpaController {
             em.close();
         }
     }
+    
+    public long countByRole(String role) {
+    EntityManager em = getEntityManager();
+    try {
+        return (Long) em.createQuery(
+            "SELECT COUNT(u) FROM Users u WHERE u.role = :role")
+            .setParameter("role", role)
+            .getSingleResult();
+    } finally {
+        em.close();
+    }
+}
 }

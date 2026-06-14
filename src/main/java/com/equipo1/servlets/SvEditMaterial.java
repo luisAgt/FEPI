@@ -38,13 +38,23 @@ public class SvEditMaterial extends HttpServlet {
             int idMaterial = Integer.parseInt(request.getParameter("id_material"));
             String name = request.getParameter("name");
             int stock = Integer.parseInt(request.getParameter("stock"));
+            // FIXME: implementar status en el jsp correspondiente            
+            String status = request.getParameter("status");
+            String description = request.getParameter("description");
             
-            controller.editMaterial(idMaterial, name, stock);
+            controller.editMaterial(idMaterial, name, stock, description, status);
             
-            response.sendRedirect("Admin.jsp?status=updated");
+            System.out.println("[SvEditMaterial] OK | id=" + idMaterial + " Nombre=" + name + " stock= " + stock + " estatus= " + status);
+
+            request.setAttribute("mensaje", "Material editado correctamente");
+            request.setAttribute("tipoMensaje", "success");
+            request.getRequestDispatcher("EditMaterial.jsp").forward(request, response);
         } catch (Exception e) {
-            System.err.println("Error al editar material: " + e.getMessage());
-            response.sendRedirect("EditMaterial.jsp?status=error");
+            System.out.println("[SvEditMaterial] ERROR | " + e.getMessage());
+            e.printStackTrace();
+           request.setAttribute("mensaje", "Error al editar material");
+            request.setAttribute("tipoMensaje", "error");
+            request.getRequestDispatcher("EditMaterial.jsp").forward(request, response);
         }
     }
 }

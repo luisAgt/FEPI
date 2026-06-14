@@ -4,8 +4,22 @@
     Author     : XPxTBxLLX
 --%>
 
+<%@page import="com.equipo1.entities.Users"%>
 <%@ page contentType="text/html;charset=UTF-8" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
+<%
+    Users user = (Users) session.getAttribute("user");
+    String role = (String) session.getAttribute("role");
+
+    if (user == null || role == null || !role.equals("ROL_AQUI")) {
+        response.sendRedirect("Login.jsp");
+        return;
+    }
+
+    response.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+    response.setHeader("Pragma", "no-cache");
+    response.setDateHeader("Expires", 0);
+%>
 <!DOCTYPE html>
 <html>
 <head>
@@ -58,6 +72,6 @@
         </c:otherwise>
     </c:choose>
 
-    <br><a href="Professor.jsp" class="btn btn-secondary">Volver</a>
+    <br><a href="Professor.jsp" class="btn btn-secondary">Regresar</a>
 </body>
 </html>

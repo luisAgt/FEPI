@@ -30,12 +30,18 @@ public class SvRegisterBook extends HttpServlet {
             
             // Enviar al Controller
             controller.createBook(tittle, editorial, edition, author, stock, status);
-            
-            response.sendRedirect("Admin.jsp?status=success");
+            System.out.println("[SvRegisterBook] OK | titulo=" + tittle + " stock=" + stock + " status= " + status);
+
+            request.setAttribute("mensaje", "Libro registrado correctamente");
+            request.setAttribute("tipoMensaje", "success");
+            request.getRequestDispatcher("RegisterBook.jsp").forward(request, response);
             
         } catch (Exception e) {
-            System.err.println("Error al registrar libro: " + e.getMessage());
-            response.sendRedirect("RegisterBook.jsp?status=error");
+            System.out.println("[SvRegisterBook] ERROR | " + e.getMessage());
+            e.printStackTrace();
+           request.setAttribute("mensaje", "Error al registrar libro");
+            request.setAttribute("tipoMensaje", "error");
+            request.getRequestDispatcher("RegisterBook.jsp").forward(request, response);
         }
     }
 }

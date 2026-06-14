@@ -22,14 +22,26 @@ public class SvRegisterMaterial extends HttpServlet {
         try {
             String name = request.getParameter("name");
             int stock = Integer.parseInt(request.getParameter("stock"));
+            //FIXME: implementar status y descripcion en RegisterMaterial.jsp
+            String status = request.getParameter("status");
+            String description = request.getParameter("description");
             
-            controller.createMaterial(name, stock);
+            controller.createMaterial(name, stock, description, status);
+            
+            System.out.println("[SvRegisterMaterial] OK | nombre=" + name + " status=" + status);
+
+            request.setAttribute("mensaje", "Material registrado correctamente");
+            request.setAttribute("tipoMensaje", "success");
+            request.getRequestDispatcher("Attendance.jsp").forward(request, response);
             
             response.sendRedirect("Admin.jsp?status=success");
             
         } catch (Exception e) {
-            System.err.println("Error al registrar material: " + e.getMessage());
-            response.sendRedirect("RegisterMaterial.jsp?status=error");
+            System.out.println("[SvRegisterMaterial] ERROR | " + e.getMessage());
+            e.printStackTrace();
+           request.setAttribute("mensaje", "Error al registrar material");
+            request.setAttribute("tipoMensaje", "error");
+            request.getRequestDispatcher("RegisterMaterial.jsp").forward(request, response);
         }
     }
 }

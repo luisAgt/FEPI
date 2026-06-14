@@ -68,21 +68,7 @@ public class SvAttendance extends HttpServlet {
 }
     
     protected void processRequest(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
-        response.setContentType("text/html;charset=UTF-8");
-        try (PrintWriter out = response.getWriter()) {
-            /* TODO output your page here. You may use following sample code. */
-            out.println("<!DOCTYPE html>");
-            out.println("<html>");
-            out.println("<head>");
-            out.println("<title>Servlet Attendance</title>");
-            out.println("</head>");
-            out.println("<body>");
-            out.println("<h1>Servlet Attendance at " + request.getContextPath() + "</h1>");
-            out.println("</body>");
-            out.println("</html>");
-        }
-    }
+            throws ServletException, IOException {    }
 
     // <editor-fold defaultstate="collapsed" desc="HttpServlet methods. Click on the + sign on the left to edit the code.">
     /**
@@ -173,7 +159,7 @@ public class SvAttendance extends HttpServlet {
         } catch (Exception e) {
              System.out.println("[SvAttendance] ERROR | " + e.getMessage());
             e.printStackTrace();
-            request.setAttribute("error", e.getMessage());
+            request.setAttribute("error", "Error al procesar asistencia");
            request.setAttribute("mensaje", e.getMessage());
             request.setAttribute("tipoMensaje", "error");
             request.getRequestDispatcher("Attendance.jsp").forward(request, response);

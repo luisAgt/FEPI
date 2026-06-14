@@ -49,11 +49,20 @@ public class SvEditBook extends HttpServlet {
             
             controller.editBook(idBook, tittle, editorial, edition, author, stock, status);
             
-            response.sendRedirect("Admin.jsp?status=updated");
+            System.out.println("[SvEditBook] OK | id=" + idBook + " tittle=" + tittle + " stock= " + stock + " status= " + status);
+
+            request.setAttribute("mensaje", "Libro editado correctamente");
+            request.setAttribute("tipoMensaje", "success");
+            request.getRequestDispatcher("EditBook.jsp").forward(request, response);
             
         } catch (Exception e) {
-            System.err.println("Error al editar libro: " + e.getMessage());
-            response.sendRedirect("EditBook.jsp?status=error");
+            System.out.println("[SvAttendance] ERROR | " + e.getMessage());
+            e.printStackTrace();
+           request.setAttribute("mensaje", "Error al editar libro");
+            request.setAttribute("tipoMensaje", "error");
+            request.getRequestDispatcher("EditBook.jsp").forward(request, response);
         }
     }
 }
+
+

@@ -6,6 +6,16 @@
 <%@page import="com.equipo1.entities.Users"%>
 <%
     Users user = (Users) session.getAttribute("user");
+    String role = (String) session.getAttribute("role");
+
+    if (user == null || role == null || !role.equals("LIBRARIAN")) {
+        response.sendRedirect("Login.jsp");
+        return;
+    }
+
+    response.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+    response.setHeader("Pragma", "no-cache");
+    response.setDateHeader("Expires", 0);
 %>
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <!DOCTYPE html>
@@ -31,11 +41,13 @@
             Registrar préstamo
         </a>
 
-        <a href="" class="admin-card">
+        <a href="SvViewLoanB" class="admin-card">
             Ver préstamos
         </a>
-
-        <a href="" class="admin-card">
+        <a href="SvUpdateLoan" class="admin-card">
+            Cambiar prestamo
+        </a>
+        <a href="SvViewBooks" class="admin-card">
             Consultar libros
         </a>
 

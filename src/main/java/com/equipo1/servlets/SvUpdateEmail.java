@@ -34,21 +34,7 @@ public class SvUpdateEmail extends HttpServlet {
      * @throws IOException if an I/O error occurs
      */
     protected void processRequest(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
-        response.setContentType("text/html;charset=UTF-8");
-        try (PrintWriter out = response.getWriter()) {
-            /* TODO output your page here. You may use following sample code. */
-            out.println("<!DOCTYPE html>");
-            out.println("<html>");
-            out.println("<head>");
-            out.println("<title>Servlet SvUpdateEmail</title>");
-            out.println("</head>");
-            out.println("<body>");
-            out.println("<h1>Servlet SvUpdateEmail at " + request.getContextPath() + "</h1>");
-            out.println("</body>");
-            out.println("</html>");
-        }
-    }
+            throws ServletException, IOException {    }
 
     // <editor-fold defaultstate="collapsed" desc="HttpServlet methods. Click on the + sign on the left to edit the code.">
     /**
@@ -91,6 +77,7 @@ public class SvUpdateEmail extends HttpServlet {
             // Verificar contraseña
             Users user = student.getUsers();
             if (!user.getPassword().equals(password)) {
+                System.out.println("[SvUpdateEmail] WARN | contraseña incorrecta");
                 request.setAttribute("mensaje", "Contraseña incorrecta.");
                 request.setAttribute("tipoMensaje", "error");
                 request.getRequestDispatcher("UpdateEmail.jsp").forward(request, response);
@@ -112,7 +99,7 @@ public class SvUpdateEmail extends HttpServlet {
 
         } catch (Exception e) {
             System.out.println("[SvUpdateEmail] ERROR | " + e.getMessage());
-            request.setAttribute("mensaje", e.getMessage());
+            request.setAttribute("mensaje", " Error al actualizar correo");
             request.setAttribute("tipoMensaje", "error");
             request.getRequestDispatcher("UpdateEmail.jsp").forward(request, response);
         }

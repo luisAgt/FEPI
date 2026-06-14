@@ -22,7 +22,8 @@ import javax.persistence.TypedQuery;
  * @author XPxTBxLLX
  */
 public class EnrollmentJpaController {
-        private EntityManagerFactory emf = Persistence.createEntityManagerFactory("AccescomPU");
+        private EntityManagerFactory emf = EMFSingleton.getEMF();
+    //private EntityManagerFactory emf = Persistence.createEntityManagerFactory("AccescomPU");
         
     public EntityManager getEntityManager() {
         return emf.createEntityManager();

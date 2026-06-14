@@ -79,11 +79,11 @@ public class Controller {
     }
     
     // Método para crear usuarios desde el panel de Administrador
-    public void createUser(int idUser, String fullname, java.sql.Date birthdate, String email, String username, String password, String role) throws Exception {
+    public Users createUser(String fullname, java.sql.Date birthdate, String email, String username, String password, String role) throws Exception {
         
         Users newUser = new Users();
         
-        newUser.setIdUser(idUser);
+        //newUser.setIdUser(idUser);
         newUser.setFullname(fullname); 
         newUser.setBirthdate(birthdate);
         newUser.setEmail(email);
@@ -92,7 +92,7 @@ public class Controller {
         newUser.setRole(role);
         
         // Llamada a la capa de persistencia para hacer el INSERT real
-        persistence.createUser(newUser);
+        return persistence.createUser(newUser);
     }
 
     // Método para buscar el material de laboratorio
@@ -334,22 +334,26 @@ public class Controller {
         
         persistence.createEnrollment(enroll);
     }
-    public void createMaterial(String name, int stock) throws Exception {
+    public void createMaterial(String name, int stock, String description, String status) throws Exception {
         LabMaterial mat = new LabMaterial();
         mat.setMaterialName(name); // Verifica si en tu entidad es setName o setDescription
         mat.setStock(stock);
+        mat.setStatus(status);
+        mat.setDescription(description);
+        
 
         persistence.createMaterial(mat);
     }   
     
 
     // Modificar un material existente
-    public void editMaterial(int idMaterial, String name, int stock) throws Exception {
+    public void editMaterial(int idMaterial, String name, int stock,String description, String status) throws Exception {
         LabMaterial mat = persistence.findMaterial(idMaterial);
         if (mat != null) {
             mat.setMaterialName(name);
             mat.setStock(stock);
-            
+            mat.setDescription(description);
+            mat.setStatus(status);
             persistence.editMaterial(mat); // editMaterial ya existe en tu PersistenceController
         } else {
             throw new Exception("El material no existe.");
@@ -401,4 +405,56 @@ public class Controller {
     public Professor findProfessorById(Integer idUser) {
         return persistence.findProfessorById(idUser);
     }
+
+    public void createStudent(Student student) throws Exception {
+        persistence.createStudent(student);
+    }
+
+    public void createProfessor(Professor professor) throws Exception {
+        persistence.createProfessor(professor);
+    }
+    
+    public List<LoanMaterial> findAllLoanMaterials(){
+        return persistence.findAllLoanMaterials();
+    }
+
+    public List<LoanBook> findAllLoanBooks() {
+        return persistence.findAllLoanBooks();
+    }
+    
+    public long countUsersByRole(String role) {
+        return persistence.countUsersByRole(role);
+    }
+    
+    public long countAttendanceToday(){
+        return persistence.countAttendanceToday();
+    }
+    
+    public long countAttendanceThisMonth(){
+        return persistence.countAttendanceThisMonth();
+    }
+    
+    public long countAttendanceThisYear(){
+        return persistence.countAttendanceThisYear();
+    }
+    
+    public long countActiveLoanBooks()     { return persistence.countActiveLoanBooks(); }
+    public long countActiveLoanMaterials() { return persistence.countActiveLoanMaterials(); }
+
+    public List<Object[]> findMostRequestedBooks(int limit)     { return persistence.findMostRequestedBooks(limit); }
+    public List<Object[]> findMostRequestedMaterials(int limit) { return persistence.findMostRequestedMaterials(limit); }
+    
+    public long countAccessToday() { 
+        return persistence.countAccessToday(); 
+    }
+
+    public List<Object[]> countAccessByDate(LocalDate from, LocalDate to) { 
+        return persistence.countAccessByDate(from, to); 
+    }
+    
+    public List<LoanBook> findLoanBooksByBoleta(String boleta)         { return persistence.findLoanBooksByBoleta(boleta); }
+public List<LoanMaterial> findLoanMaterialsByBoleta(String boleta) { return persistence.findLoanMaterialsByBoleta(boleta); }
+
+public void updateLoanBookStatus(int id, String status) throws Exception     { persistence.updateLoanBookStatus(id, status); }
+public void updateLoanMaterialStatus(int id, String status) throws Exception { persistence.updateLoanMaterialStatus(id, status); }
 }

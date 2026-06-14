@@ -35,21 +35,7 @@ public class SvLogin extends HttpServlet {
      * @throws IOException if an I/O error occurs
      */
     protected void processRequest(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
-        response.setContentType("text/html;charset=UTF-8");
-        try (PrintWriter out = response.getWriter()) {
-            /* TODO output your page here. You may use following sample code. */
-            out.println("<!DOCTYPE html>");
-            out.println("<html>");
-            out.println("<head>");
-            out.println("<title>Servlet SvLogin</title>");
-            out.println("</head>");
-            out.println("<body>");
-            out.println("<h1>Servlet SvLogin at " + request.getContextPath() + "</h1>");
-            out.println("</body>");
-            out.println("</html>");
-        }
-    }
+            throws ServletException, IOException {    }
 
     // <editor-fold defaultstate="collapsed" desc="HttpServlet methods. Click on the + sign on the left to edit the code.">
     /**
@@ -94,6 +80,8 @@ public class SvLogin extends HttpServlet {
         Users user = controller.ValidateUser(uname, pass);
                 
         if(user == null){
+             request.setAttribute("mensaje", "Credenciales incorrectas");
+            request.setAttribute("tipoMensaje", "error");
             response.sendRedirect("Login.jsp?error=Credentials");
             request.getParameter("error");
             return;
@@ -126,25 +114,27 @@ public class SvLogin extends HttpServlet {
                     response.sendRedirect("Professor.jsp");
                     break;
                 case "EXECUTIVE":
-                    response.sendRedirect("Executive.jsp");
+                    response.sendRedirect("SvExecutive");
                     break;
                 case "LIBRARIAN":
                     response.sendRedirect("Library.jsp");
                     break;
                 case "ANALOGIC":
                     response.sendRedirect("Laboratory.jsp");
+                    break;
                 default:
                     response.sendRedirect("Login.jsp?error=role");
-                    request.getParameter("error");
                     break;
             }
-        System.out.println("[SvLogin] OK | username=" + user);
+        
+        System.out.println("[SvLogin] OK | usuario=" + user.getFullname() + " correo= " + user.getEmail());
 
         }catch(Exception e){
-            System.out.println("[SvLogin] ERROR | " + e.getMessage());
+            System.out.println("[SvLogin] ERROR | " + "Error al iniciar sesion");
             e.printStackTrace();
-            response.sendRedirect("Login.jsp?error=server");
-            request.getParameter("error");
+           request.setAttribute("mensaje", e.getMessage());
+            request.setAttribute("tipoMensaje", "error");
+            request.getRequestDispatcher("Login.jsp").forward(request, response);
         }
         
         

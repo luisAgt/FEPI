@@ -15,13 +15,24 @@
 </head>
 <body>
     <div>
+        <div>
+        <% String mensaje = (String) request.getAttribute("mensaje");
+       String tipoMensaje = (String) request.getAttribute("tipoMensaje");
+       if (mensaje != null) { %>
+        <div style="padding:10px; margin:10px 0; border-radius:5px;
+             background-color: <%= "success".equals(tipoMensaje) ? "#d4edda" : "#f8d7da" %>;
+             color: <%= "success".equals(tipoMensaje) ? "#155724" : "#721c24" %>;">
+            <%= mensaje %>
+        </div>
+    <% } %>
+    </div>
         <form action="SvLogin" method="POST">
             <div>
                  <h1><---------A C C E S C O M---------></h1>
                   <h2>Inicio de sesion</h2>
                 <input type="username" name="username" placeholder="Nombre de usuario" autofocus> <br><br>
                 <input type="password" name="password" placeholder="Contraseña" > <br><br>
-                <button type="submit">Entrar</button>
+                <button type="submit" class="btn btn-primary">Entrar</button>
             </div>
         </form>
     </div>

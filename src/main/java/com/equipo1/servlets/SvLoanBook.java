@@ -36,21 +36,7 @@ public class SvLoanBook extends HttpServlet {
      */
     Controller controller = new Controller();
     protected void processRequest(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
-        response.setContentType("text/html;charset=UTF-8");
-        try (PrintWriter out = response.getWriter()) {
-            /* TODO output your page here. You may use following sample code. */
-            out.println("<!DOCTYPE html>");
-            out.println("<html>");
-            out.println("<head>");
-            out.println("<title>Servlet SvLoanBook</title>");
-            out.println("</head>");
-            out.println("<body>");
-            out.println("<h1>Servlet SvLoanBook at " + request.getContextPath() + "</h1>");
-            out.println("</body>");
-            out.println("</html>");
-        }
-    }
+            throws ServletException, IOException {    }
 
     // <editor-fold defaultstate="collapsed" desc="HttpServlet methods. Click on the + sign on the left to edit the code.">
     /**
@@ -104,6 +90,20 @@ public class SvLoanBook extends HttpServlet {
             // Fecha actual de préstamo
             LocalDateTime loanDate = LocalDateTime.now();
             
+             java.time.DayOfWeek day = loanDate.getDayOfWeek();
+            
+            if(day ==   java.time.DayOfWeek.SATURDAY || day ==  java.time.DayOfWeek.SUNDAY){
+                 request.setAttribute("mensaje", "Solo se permiten prestamos de  8:00 - 19:00");
+            request.setAttribute("tipoMensaje", "error");
+                throw new Exception("Solo se permiten prestamos de lunes a vienes");
+            }
+
+            int hour = LocalDateTime.now().getHour();
+            if(hour < 8 || hour >= 19 ){
+                request.setAttribute("mensaje", "Solo se permiten prestamos de  8:00 - 19:00");
+            request.setAttribute("tipoMensaje", "error");
+                throw new Exception ("Solo se permiten prestamos de 8:00 - 19:00");
+            }
             // 3. Llamar al controlador con los datos reales
             
             request.setAttribute("fullname", student.getUsers().getFullname());
@@ -111,8 +111,7 @@ public class SvLoanBook extends HttpServlet {
             request.setAttribute("email", student.getUsers().getEmail());
             controller.createLoanBook(idBook, idUser, loanDate, returnDate, status);
             
-            System.out.println("[SvLoanBook] OK - Préstamo registrado | boleta=" + boleta 
-                + " idBook=" + idBook + " status=" + status);
+            System.out.println("[SvLoanBook] OK - Préstamo registrado | boleta=" + boleta + " idBook=" + idBook + " status=" + status);
             
             request.setAttribute("mensaje", "Préstamo registrado correctamente");
             request.setAttribute("tipoMensaje", "success");
@@ -120,8 +119,7 @@ public class SvLoanBook extends HttpServlet {
         } catch (Exception e) {
              System.out.println("[SvLoanBook] ERROR | " + e.getMessage());
             e.printStackTrace();
-            request.setAttribute("error", e.getMessage());
-            request.setAttribute("mensaje", e.getMessage());
+            request.setAttribute("mensaje", "Error al registrar prestamo");
             request.setAttribute("tipoMensaje", "error");
             request.getRequestDispatcher("LoanBook.jsp").forward(request, response);
         }

@@ -10,7 +10,6 @@ import com.equipo1.entities.Student;
 import java.time.LocalDate;
 import java.time.LocalDateTime;// <-- FALTA ESTA
 import java.io.IOException;
-import java.io.PrintWriter;                      // <-- FALTA ESTA
 import java.util.List;
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -37,21 +36,7 @@ public class SvLoanMaterial extends HttpServlet {
      */
     Controller controller = new Controller();
     protected void processRequest(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
-        response.setContentType("text/html;charset=UTF-8");
-        try (PrintWriter out = response.getWriter()) {
-            /* TODO output your page here. You may use following sample code. */
-            out.println("<!DOCTYPE html>");
-            out.println("<html>");
-            out.println("<head>");
-            out.println("<title>Servlet SvLoanMaterial</title>");
-            out.println("</head>");
-            out.println("<body>");
-            out.println("<h1>Servlet SvLoanMaterial at " + request.getContextPath() + "</h1>");
-            out.println("</body>");
-            out.println("</html>");
-        }
-    }
+            throws ServletException, IOException {    }
 
     // <editor-fold defaultstate="collapsed" desc="HttpServlet methods. Click on the + sign on the left to edit the code.">
     /**
@@ -103,7 +88,20 @@ public class SvLoanMaterial extends HttpServlet {
             LocalDateTime loanDate = LocalDateTime.now();
             String returnDateStr = request.getParameter("return_date");
             LocalDate returnDate = LocalDate.parse(returnDateStr);
+            java.time.DayOfWeek day = loanDate.getDayOfWeek();
+            
+            if(day ==   java.time.DayOfWeek.SATURDAY || day ==  java.time.DayOfWeek.SUNDAY){
+                 request.setAttribute("mensaje", "Solo se permiten prestamos de lunes a viernes");
+            request.setAttribute("tipoMensaje", "error");
+                throw new Exception("Solo se permiten prestamos de lunes a vienes");
+            }
 
+            int hour = LocalDateTime.now().getHour();
+            if(hour < 8 || hour >= 19 ){
+                 request.setAttribute("mensaje", "Solo se permiten prestamos de  8:00 - 19:00");
+            request.setAttribute("tipoMensaje", "error");
+                throw new Exception ("Solo se permiten prestamos de 8:00 - 19:00");
+            }
             // 3. Registrar préstamo
             controller.createLoanMaterial(idMaterial, idUser, loanDate, returnDate, status);
 
@@ -112,15 +110,13 @@ public class SvLoanMaterial extends HttpServlet {
 
             request.setAttribute("mensaje", "Préstamo registrado correctamente");
             request.setAttribute("tipoMensaje", "success");
-            request.getRequestDispatcher("LoanBook.jsp").forward(request, response);
-
-response.sendRedirect("LoanMaterial.jsp?status=success");
+            request.getRequestDispatcher("LoanMaterial.jsp").forward(request, response);
             
         } catch (Exception e) {
             // Si tu Controller lanza error (ej. "Stock insuficiente" o "Usuario no encontrado")
              System.out.println("[SvLoanMaterial] ERROR | " + e.getMessage());
             e.printStackTrace();
-            request.setAttribute("mensaje", e.getMessage());
+            request.setAttribute("mensaje", "Error al registrar prestamo");
             request.setAttribute("tipoMensaje", "error");
             request.getRequestDispatcher("LoanMaterial.jsp").forward(request, response);
         }

@@ -34,12 +34,12 @@ public class SvEditUser extends HttpServlet {
         }
     }
 
-    // doPost: Sirve para GUARDAR LOS CAMBIOS cuando le dan al botón amarillo
+    
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         
-        request.setCharacterEncoding("UTF-8");
+        //request.setCharacterEncoding("UTF-8");
         
         try {
             int idUser = Integer.parseInt(request.getParameter("id_user"));
@@ -50,14 +50,21 @@ public class SvEditUser extends HttpServlet {
             String password = request.getParameter("password");
             String role = request.getParameter("role");
             
-            // Llamamos al nuevo método de edición en el Controller
+            //edición en el Controller
             controller.editUser(idUser, fullname, birthdate, email, username, password, role);
             
-            response.sendRedirect("Admin.jsp?status=updated");
+            System.out.println("[SvEditUser] OK | usuario= " + fullname + "  correo=" + email);
+
+            request.setAttribute("mensaje", "Usuario editado correctamente");
+            request.setAttribute("tipoMensaje", "success");
+            request.getRequestDispatcher("EditUser.jsp").forward(request, response);
             
         } catch (Exception e) {
-            System.err.println("Error al editar: " + e.getMessage());
-            response.sendRedirect("EditUser.jsp?status=error");
+            System.out.println("[SvEditUser] ERROR | " + e.getMessage());
+            e.printStackTrace();
+           request.setAttribute("mensaje", "Error al editar usuario");
+            request.setAttribute("tipoMensaje", "error");
+            request.getRequestDispatcher("EditUser.jsp").forward(request, response);
         }
     }
 }

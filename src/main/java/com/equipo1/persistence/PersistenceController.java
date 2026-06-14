@@ -163,6 +163,7 @@ public class PersistenceController {
     public Users createUser(Users user) throws Exception {
         return         userJPA.create(user);
     }
+    
     public void editUser(Users user) throws Exception {
         userJPA.edit(user);
     }
@@ -253,4 +254,52 @@ public class PersistenceController {
     public Professor findProfessorById(Integer idUser) {
         return profeJPA.findProfessor(idUser);
     }
+
+    public void createProfessor(Professor professor)throws Exception {
+        profeJPA.create(professor);
+    }
+    
+    public List<LoanMaterial> findAllLoanMaterials(){
+        return loanMJPA.findLoanMaterialEntities();
+    }
+
+    public List<LoanBook> findAllLoanBooks() {
+        return loanBJPA.findLoanBookEntities();
+    }
+    
+    public long countUsersByRole(String role) {
+        return userJPA.countByRole(role);
+    }
+    
+    public long countAttendanceToday()     { 
+        return attenJPA.countAttendanceToday(); 
+    }
+    
+    public long countAttendanceThisMonth() {
+        return attenJPA.countAttendanceThisMonth(); 
+    }
+    
+    public long countAttendanceThisYear()  { 
+        return attenJPA.countAttendanceThisYear(); 
+    }
+    
+    public long countActiveLoanBooks()     { return loanBJPA.countActiveLoans(); }
+    public long countActiveLoanMaterials() { return loanMJPA.countActiveLoans(); }
+
+    public List<Object[]> findMostRequestedBooks(int limit)     { return loanBJPA.findMostRequestedBooks(limit); }
+    public List<Object[]> findMostRequestedMaterials(int limit) { return loanMJPA.findMostRequestedMaterials(limit); }
+    
+    public long countAccessToday() { 
+        return accessJPA.countAccessToday(); 
+    }
+
+    public List<Object[]> countAccessByDate(LocalDate from, LocalDate to) { 
+        return accessJPA.countAccessByDate(from, to); 
+    }
+    
+    public List<LoanBook> findLoanBooksByBoleta(String boleta)     { return loanBJPA.findLoansByBoleta(boleta); }
+    public List<LoanMaterial> findLoanMaterialsByBoleta(String boleta) { return loanMJPA.findLoansByBoleta(boleta); }
+
+    public void updateLoanBookStatus(int id, String status) throws Exception     { loanBJPA.updateStatus(id, status); }
+    public void updateLoanMaterialStatus(int id, String status) throws Exception { loanMJPA.updateStatus(id, status); }
 }

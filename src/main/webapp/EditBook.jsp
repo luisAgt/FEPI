@@ -1,3 +1,17 @@
+    <%@page import="com.equipo1.entities.Users"%>
+<%
+    Users user = (Users) session.getAttribute("user");
+    String role = (String) session.getAttribute("role");
+
+    if (user == null || role == null || !role.equals("ADMIN")) {
+        response.sendRedirect("Login.jsp");
+        return;
+    }
+
+    response.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+    response.setHeader("Pragma", "no-cache");
+    response.setDateHeader("Expires", 0);
+%>
 <%@page import="com.equipo1.entities.Book"%>
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <!DOCTYPE html>
@@ -8,7 +22,17 @@
 </head>
 <body class="container mt-5">
     <h2>Modificar Libro Existente</h2>
-    
+    <div>
+        <% String mensaje = (String) request.getAttribute("mensaje");
+       String tipoMensaje = (String) request.getAttribute("tipoMensaje");
+       if (mensaje != null) { %>
+        <div style="padding:10px; margin:10px 0; border-radius:5px;
+             background-color: <%= "success".equals(tipoMensaje) ? "#d4edda" : "#f8d7da" %>;
+             color: <%= "success".equals(tipoMensaje) ? "#155724" : "#721c24" %>;">
+            <%= mensaje %>
+        </div>
+    <% } %>
+    </div>
     <form action="SvEditBook" method="GET" class="mb-4">
         <label>Ingrese ID del Libro a buscar:</label>
         <div class="input-group">

@@ -5,10 +5,10 @@
 package com.equipo1.persistence;
 
 import com.equipo1.entities.LoanBook;
+import java.util.ArrayList;
 import java.util.List;
 import javax.persistence.EntityManager;
 import javax.persistence.EntityManagerFactory;
-import javax.persistence.Persistence;
 import javax.persistence.Query;
 /**
  *
@@ -16,7 +16,8 @@ import javax.persistence.Query;
  */
 public class LoanBookJpaController {
 
-    private EntityManagerFactory emf = Persistence.createEntityManagerFactory("AccescomPU");
+    private EntityManagerFactory emf = EMFSingleton.getEMF();
+    //private EntityManagerFactory emf = Persistence.createEntityManagerFactory("AccescomPU");
 
     public EntityManager getEntityManager() {
         return emf.createEntityManager();
@@ -119,4 +120,58 @@ public class LoanBookJpaController {
         }
     }    
     
+    public long countActiveLoans() {
+        EntityManager em = getEntityManager();
+        try {
+            return (Long) em.createQuery(
+                "SELECT COUNT(l) FROM LoanBook l WHERE l.status = 'ACTIVE'")
+                .getSingleResult();
+        } finally {
+            em.close();
+        }
+    }
+
+    public List<Object[]> findMostRequestedBooks(int limit) {
+        EntityManager em = getEntityManager();
+        try {
+            return em.createQuery(
+                "SELECT l.idBook.tittle, COUNT(l) as total FROM LoanBook l " +
+                "GROUP BY l.idBook ORDER BY total DESC", Object[].class)
+                .setMaxResults(limit)
+                .getResultList();
+        } finally {
+            em.close();
+        }
+    }
+    
+    public List<LoanBook> findLoansByBoleta(String boleta) {
+        EntityManager em = getEntityManager();
+        try {
+            return em.createQuery(
+                "SELECT l FROM LoanBook l WHERE l.idUser.username = :boleta ORDER BY l.loanDate DESC",
+                LoanBook.class)
+                .setParameter("boleta", boleta)
+                .getResultList();
+        } catch (Exception e) {
+            return new ArrayList<>();
+        } finally {
+            em.close();
+        }
+    }
+
+    public void updateStatus(int idLoanBook, String status) throws Exception {
+        EntityManager em = getEntityManager();
+        try {
+            em.getTransaction().begin();
+            LoanBook loan = em.find(LoanBook.class, idLoanBook);
+            if (loan == null) throw new Exception("Préstamo no encontrado");
+            loan.setStatus(status);
+            em.getTransaction().commit();
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) em.getTransaction().rollback();
+            throw e;
+        } finally {
+            em.close();
+        }
+    }
 }

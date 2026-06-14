@@ -4,6 +4,8 @@
  */
 package com.equipo1.persistence;
 import com.equipo1.entities.AccessSchool;
+import java.sql.Timestamp;
+import java.time.LocalDate;
 import java.util.List;
 import javax.persistence.EntityManager;
 import javax.persistence.EntityManagerFactory;
@@ -14,7 +16,8 @@ import javax.persistence.Query;
  * @author XPxTBxLLX
  */
 public class AccessSchoolJpaController {
-private EntityManagerFactory emf = Persistence.createEntityManagerFactory("AccescomPU");
+private EntityManagerFactory emf = EMFSingleton.getEMF();
+    //private EntityManagerFactory emf = Persistence.createEntityManagerFactory("AccescomPU");
 
     public EntityManager getEntityManager() {
         return emf.createEntityManager();
@@ -130,6 +133,40 @@ public AccessSchool findLastAccessByUser(int idUser){
         }catch(Exception e){
             return null;
         }finally {
+            em.close();
+        }
+    }
+
+    public long countAccessToday() {
+        EntityManager em = getEntityManager();
+        try {
+            LocalDate today = LocalDate.now();
+            Timestamp start = Timestamp.valueOf(today.atStartOfDay());
+            Timestamp end   = Timestamp.valueOf(today.atTime(23, 59, 59));
+            return (Long) em.createQuery(
+                "SELECT COUNT(a) FROM AccessSchool a WHERE a.checkDate BETWEEN :start AND :end")
+                .setParameter("start", start)
+                .setParameter("end", end)
+                .getSingleResult();
+        } finally {
+            em.close();
+        }
+    }
+
+    public List<Object[]> countAccessByDate(LocalDate from, LocalDate to) {
+        EntityManager em = getEntityManager();
+        try {
+            Timestamp start = Timestamp.valueOf(from.atStartOfDay());
+            Timestamp end   = Timestamp.valueOf(to.atTime(23, 59, 59));
+            return em.createQuery(
+                "SELECT FUNCTION('DATE', a.checkDate), COUNT(a) FROM AccessSchool a " +
+                "WHERE a.checkDate BETWEEN :start AND :end " +
+                "GROUP BY FUNCTION('DATE', a.checkDate) ORDER BY FUNCTION('DATE', a.checkDate)",
+                Object[].class)
+                .setParameter("start", start)
+                .setParameter("end", end)
+                .getResultList();
+        } finally {
             em.close();
         }
     }

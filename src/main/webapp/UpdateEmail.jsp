@@ -4,7 +4,21 @@
     Author     : XPxTBxLLX
 --%>
 
+<%@page import="com.equipo1.entities.Users"%>
 <%@ page contentType="text/html;charset=UTF-8" %>
+<%
+    Users user = (Users) session.getAttribute("user");
+    String role = (String) session.getAttribute("role");
+
+    if (user == null || role == null || !role.equals("ROL_AQUI")) {
+        response.sendRedirect("Login.jsp");
+        return;
+    }
+
+    response.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+    response.setHeader("Pragma", "no-cache");
+    response.setDateHeader("Expires", 0);
+%>
 <!DOCTYPE html>
 <html>
 <head><title>Modificar Correo</title></head>
@@ -24,4 +38,6 @@
     <form action="SvUpdateEmail" method="POST">
         <input type="email" name="newEmail" placeholder="Nuevo correo" required><br><br>
         <input type="password" name="password" placeholder="Confirma tu contraseña" required><br><br>
-        <button type="submi
+        <button type="submit" class="btn btn-primary">Enviar</button>
+        <a href="Student.jsp" class="btn btn-danger">Cancelar</a>
+    </form>

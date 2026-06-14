@@ -3,19 +3,19 @@
     Created on : 28 may 2026, 4:55:42 a.m.
     Author     : XPxTBxLLX
 --%>
+<%@page import="com.equipo1.entities.Users"%>
 <%
-String error =
-    (String) request.getAttribute("error");
+    Users user = (Users) session.getAttribute("user");
+    String role = (String) session.getAttribute("role");
 
-if(error != null){
-%>
+    if (user == null || role == null || !role.equals("ADMIN")) {
+        response.sendRedirect("Login.jsp");
+        return;
+    }
 
-<div class="alert alert-danger">
-    <%= error %>
-</div>
-
-<%
-}
+    response.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+    response.setHeader("Pragma", "no-cache");
+    response.setDateHeader("Expires", 0);
 %>
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <!DOCTYPE html>
@@ -30,6 +30,17 @@ if(error != null){
     
     <h1><---------A C C E S C O M---------></h1>
                   <h2>Registro de usuarios</h2>
+        <div>
+        <% String mensaje = (String) request.getAttribute("mensaje");
+       String tipoMensaje = (String) request.getAttribute("tipoMensaje");
+       if (mensaje != null) { %>
+        <div style="padding:10px; margin:10px 0; border-radius:5px;
+             background-color: <%= "success".equals(tipoMensaje) ? "#d4edda" : "#f8d7da" %>;
+             color: <%= "success".equals(tipoMensaje) ? "#155724" : "#721c24" %>;">
+            <%= mensaje %>
+        </div>
+    <% } %>
+    </div>
     <div>
         <form action="SvRegister" method="POST">
             <div>

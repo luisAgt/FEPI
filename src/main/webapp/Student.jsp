@@ -4,26 +4,21 @@
     Author     : XPxTBxLLX
 --%>
 
-<%
-    response.setHeader("Cache-Control", "no-cache, no store, multi-revalidate");
-    response.setHeader("Pragma", "no cache");
-    response.setDateHeader("Expires", 0);
-    
-    String role =
-        (String) session.getAttribute("role");
-
-    if(role == null || !role.equals("STUDENT")){
-
-        response.sendRedirect("Login.jsp");
-
-        return;
-    }
-%>
-
 <%@page import="com.equipo1.entities.Users"%>
 <%
-    Users user = (Users) session.getAttribute("user");
+   Users user = (Users) session.getAttribute("user");
+    String role = (String) session.getAttribute("role");
+
+    if (user == null || role == null || !role.equals("ROL_AQUI")) {
+        response.sendRedirect("Login.jsp");
+        return;
+    }
+
+    response.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+    response.setHeader("Pragma", "no-cache");
+    response.setDateHeader("Expires", 0);
 %>
+
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <!DOCTYPE html>
@@ -58,7 +53,7 @@
     </div>
 
     <div class="logout-section">
-        <a href="SvLogout" class="btn btn-danger">
+        <a href="SvLogout" class="btn btn-primary">
             Cerrar sesión
         </a>
     </div>

@@ -10,13 +10,6 @@ import com.equipo1.entities.Users;
 import com.equipo1.logic.Controller;
 import com.equipo1.services.DAEExtractor;
 import java.io.IOException;
-import java.io.PrintWriter;
-import java.security.cert.X509Certificate;
-import java.time.LocalDateTime;
-import javax.net.ssl.HttpsURLConnection;
-import javax.net.ssl.SSLContext;
-import javax.net.ssl.TrustManager;
-import javax.net.ssl.X509TrustManager;
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
@@ -41,21 +34,7 @@ public class SvRegister extends HttpServlet {
      * @throws IOException if an I/O error occurs
      */
     protected void processRequest(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
-        response.setContentType("text/html;charset=UTF-8");
-//        try (PrintWriter out = response.getWriter()) {
-            /* TODO output your page here. You may use following sample code. */
-//            out.println("<!DOCTYPE html>");
-//            out.println("<html>");
-//            out.println("<head>");
-//            out.println("<title>Servlet SvSchoolAccess</title>");
-//            out.println("</head>");
-//            out.println("<body>");
-//            out.println("<h1>Servlet SvSchoolAccess at " + request.getContextPath() + "</h1>");
-//            out.println("</body>");
-//            out.println("</html>");
-//        }
-    }
+            throws ServletException, IOException {    }
 
     // <editor-fold defaultstate="collapsed" desc="HttpServlet methods. Click on the + sign on the left to edit the code.">
     /**
@@ -116,7 +95,7 @@ public class SvRegister extends HttpServlet {
             request.setAttribute("status", student.getStatus());
             request.setAttribute("birthdate", user.getBirthdate());
             
-            System.out.println("[SvRegister] OK | boleta=" + data.getBoleta() + " carrer=" + data.getCarrer());
+            System.out.println("[SvRegister] OK | nombre=" + data.getFullName() + " boleta= " + data.getBoleta() + " carrer=" + data.getCarrer());
 
             request.setAttribute("mensaje", "Registro realizado correctamente");
             request.setAttribute("tipoMensaje", "success");
@@ -126,7 +105,7 @@ public class SvRegister extends HttpServlet {
         }catch(Exception e){            
             System.out.println("[SvRegister] ERROR | " + e.getMessage());
             e.printStackTrace();
-            request.setAttribute("mensaje", e.getMessage());
+            request.setAttribute("mensaje", "Error al registrar usuario");
             request.setAttribute("tipoMensaje", "error");
             request.getRequestDispatcher("Register.jsp").forward(request, response);
         }
