@@ -28,7 +28,10 @@ if(error != null){
     <title name=" school_access">School Access</title>
 </head>
 <body class="login-body">
-
+    <div class="escom-header">
+    <h1>ACCESCOM</h1>
+    <p>Escuela Superior de Cómputo - IPN</p>
+</div>
     <div class="login-container">
 
         <form action="SvRegister" method="POST" class="login-card">
@@ -63,6 +66,8 @@ if(error != null){
             qrInput.focus();
         }
     </script>
-
+<div class="escom-footer">
+    <p>ACCESCOM © 2026 - Instituto Politécnico Nacional</p>
+</div>
 </body>
 </html>

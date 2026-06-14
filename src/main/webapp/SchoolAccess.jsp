@@ -28,7 +28,10 @@ if(error != null){
     <title name=" school_access">School Access</title>
 </head>
 <body >
-    
+    <div class="escom-header">
+    <h1>ACCESCOM</h1>
+    <p>Escuela Superior de Cómputo - IPN</p>
+</div>
     <h1><---------A C C E S C O M---------></h1>
                   <h2>PRINCIPAL</h2>
     <div>
@@ -57,6 +60,8 @@ if(error != null){
 
         window.onload = () => boletaInput.focus();
     </script>
-
+<div class="escom-footer">
+    <p>ACCESCOM © 2026 - Instituto Politécnico Nacional</p>
+</div>
 </body>
 </html>

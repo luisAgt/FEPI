@@ -15,7 +15,10 @@
     <title>Inicio de sesion</title>
 </head>
 <body class="login-body">
-
+<div class="escom-header">
+    <h1>ACCESCOM</h1>
+    <p>Escuela Superior de Cómputo - IPN</p>
+</div>
     <div class="login-container">
 
         <form action="SvLogin" method="POST" class="login-card">
@@ -55,7 +58,9 @@
         </form>
 
     </div>
-
+<div class="escom-footer">
+    <p>ACCESCOM © 2026 - Instituto Politécnico Nacional</p>
+</div>
 </body>
 <div></div>
 </html>

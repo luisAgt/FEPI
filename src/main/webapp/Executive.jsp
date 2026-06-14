@@ -18,7 +18,10 @@
         <title>JSP Page</title>
     </head>
     <body>
-
+<div class="escom-header">
+    <h1>ACCESCOM</h1>
+    <p>Escuela Superior de Cómputo - IPN</p>
+</div>
 <div class="admin-container">
 
     <div class="admin-header">
@@ -49,6 +52,8 @@
     </div>
 
 </div>
-
+<div class="escom-footer">
+    <p>ACCESCOM © 2026 - Instituto Politécnico Nacional</p>
+</div>
 </body>
 </html>

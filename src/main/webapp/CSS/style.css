@@ -75,7 +75,7 @@
 
 .admin-container{
     min-height:100vh;
-    background:#f8fafc;
+    background:#eef4fb;
     padding:40px;
 }
 
@@ -148,9 +148,9 @@
 }
 
 .admin-card:hover{
-    transform:translateY(-6px);
-    box-shadow:0 12px 25px rgba(0,0,0,.12);
-    color:#2563eb;
+    transform:translateY(-8px);
+    box-shadow:0 15px 30px rgba(0,59,122,.20);
+    border-top:4px solid #003b7a;
 }
 /* =========================
    EFECTO GENERAL DASHBOARD
@@ -207,4 +207,42 @@
 .upload-card h2{
     margin-bottom:20px;
     color:#1e3a8a;
+}
+
+/* =========================
+   HEADER ESCOM
+========================= */
+
+.escom-header{
+    background:#003b7a;
+    color:white;
+    padding:15px 30px;
+    box-shadow:0 2px 10px rgba(0,0,0,.15);
+}
+
+.escom-header h1{
+    margin:0;
+    font-size:1.8rem;
+    font-weight:700;
+}
+
+.escom-header p{
+    margin:0;
+    opacity:.9;
+}
+
+/* =========================
+   FOOTER
+========================= */
+
+.escom-footer{
+    background:#003b7a;
+    color:white;
+    text-align:center;
+    padding:20px;
+    margin-top:40px;
+}
+
+.escom-footer p{
+    margin:0;
 }
