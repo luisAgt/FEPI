@@ -12,7 +12,6 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import javax.persistence.EntityManager;
 import javax.persistence.EntityManagerFactory;
-import javax.persistence.Persistence;
 import javax.persistence.Query;
 import java.util.List;
 import javax.persistence.TypedQuery;
@@ -22,8 +21,8 @@ import javax.persistence.TypedQuery;
  * @author XPxTBxLLX
  */
 public class AttendanceJpaController {
-        private EntityManagerFactory emf = Persistence.createEntityManagerFactory("AccescomPU");
-        
+        private EntityManagerFactory emf = EMFSingleton.getEMF();
+    //private EntityManagerFactory emf = Persistence.createEntityManagerFactory("AccescomPU");
     public EntityManager getEntityManager() {
         return emf.createEntityManager();
 }
@@ -144,6 +143,53 @@ public class AttendanceJpaController {
         } catch (Exception e) {
             System.out.println("Error attendanceExistToday: " + e.getMessage());
             return false;
+        } finally {
+            em.close();
+        }
+    }
+    public long countAttendanceToday() {
+        EntityManager em = getEntityManager();
+        try {
+            LocalDate today = LocalDate.now();
+            Timestamp start = Timestamp.valueOf(today.atStartOfDay());
+            Timestamp end   = Timestamp.valueOf(today.atTime(23, 59, 59));
+            return (Long) em.createQuery(
+                "SELECT COUNT(a) FROM Attendance a WHERE a.checkDate BETWEEN :start AND :end")
+                .setParameter("start", start)
+                .setParameter("end", end)
+                .getSingleResult();
+        } finally {
+            em.close();
+        }
+    }
+
+    public long countAttendanceThisMonth() {
+        EntityManager em = getEntityManager();
+        try {
+            LocalDate today = LocalDate.now();
+            Timestamp start = Timestamp.valueOf(today.withDayOfMonth(1).atStartOfDay());
+            Timestamp end   = Timestamp.valueOf(today.withDayOfMonth(today.lengthOfMonth()).atTime(23, 59, 59));
+            return (Long) em.createQuery(
+                "SELECT COUNT(a) FROM Attendance a WHERE a.checkDate BETWEEN :start AND :end")
+                .setParameter("start", start)
+                .setParameter("end", end)
+                .getSingleResult();
+        } finally {
+            em.close();
+        }
+    }
+
+    public long countAttendanceThisYear() {
+        EntityManager em = getEntityManager();
+        try {
+            int year = LocalDate.now().getYear();
+            Timestamp start = Timestamp.valueOf(LocalDate.of(year, 1, 1).atStartOfDay());
+            Timestamp end   = Timestamp.valueOf(LocalDate.of(year, 12, 31).atTime(23, 59, 59));
+            return (Long) em.createQuery(
+                "SELECT COUNT(a) FROM Attendance a WHERE a.checkDate BETWEEN :start AND :end")
+                .setParameter("start", start)
+                .setParameter("end", end)
+                .getSingleResult();
         } finally {
             em.close();
         }

@@ -6,16 +6,17 @@ package com.equipo1.servlets;
 
 import com.equipo1.logic.Controller;
 import com.equipo1.entities.LabMaterial;
-import java.io.IOException;
-import java.io.PrintWriter;
+import com.equipo1.entities.Student;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
+import java.time.LocalDateTime;// <-- FALTA ESTA
+import java.io.IOException;
 import java.util.List;
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+
 
 /**
  *
@@ -33,22 +34,9 @@ public class SvLoanMaterial extends HttpServlet {
      * @throws ServletException if a servlet-specific error occurs
      * @throws IOException if an I/O error occurs
      */
+    Controller controller = new Controller();
     protected void processRequest(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
-        response.setContentType("text/html;charset=UTF-8");
-        try (PrintWriter out = response.getWriter()) {
-            /* TODO output your page here. You may use following sample code. */
-            out.println("<!DOCTYPE html>");
-            out.println("<html>");
-            out.println("<head>");
-            out.println("<title>Servlet SvLoanMaterial</title>");
-            out.println("</head>");
-            out.println("<body>");
-            out.println("<h1>Servlet SvLoanMaterial at " + request.getContextPath() + "</h1>");
-            out.println("</body>");
-            out.println("</html>");
-        }
-    }
+            throws ServletException, IOException {    }
 
     // <editor-fold defaultstate="collapsed" desc="HttpServlet methods. Click on the + sign on the left to edit the code.">
     /**
@@ -64,7 +52,7 @@ public class SvLoanMaterial extends HttpServlet {
             throws ServletException, IOException {
         //processRequest(request, response);
         
-        Controller controller = new Controller();
+        
         
         List<LabMaterial> materials = controller.getAvailableMaterials();
         System.out.println("Materiales: " + materials.size());
@@ -83,28 +71,54 @@ public class SvLoanMaterial extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        //processRequest(request, response);
-        try{
-            int idMaterial = Integer.parseInt(request.getParameter("id_material"));
-            int idUser = Integer.parseInt(request.getParameter("id_user"));
-            LocalDate returnDate = LocalDate.parse(request.getParameter("return_date"));
-            LocalDateTime loanDate = LocalDateTime.now();            
-            String status = "ACTIVO";
+        
+        try {
+            // 1. Recibir boleta y buscar estudiante
+            String boleta = request.getParameter("boleta");
+            Student student = controller.findStudentByBoleta(boleta);
+            if (student == null) {
+                throw new Exception("No existe alumno con boleta: " + boleta);
+            }
+            int idUser = student.getUsers().getIdUser();
+
+            int idMaterial = Integer.parseInt(request.getParameter("id_lab_material"));
+            String status = request.getParameter("status");
+
+            // 2. Fechas
+            LocalDateTime loanDate = LocalDateTime.now();
+            String returnDateStr = request.getParameter("return_date");
+            LocalDate returnDate = LocalDate.parse(returnDateStr);
+            java.time.DayOfWeek day = loanDate.getDayOfWeek();
             
-            Controller controller = new Controller();
+            if(day ==   java.time.DayOfWeek.SATURDAY || day ==  java.time.DayOfWeek.SUNDAY){
+                 request.setAttribute("mensaje", "Solo se permiten prestamos de lunes a viernes");
+            request.setAttribute("tipoMensaje", "error");
+                throw new Exception("Solo se permiten prestamos de lunes a vienes");
+            }
+
+            int hour = LocalDateTime.now().getHour();
+            if(hour < 8 || hour >= 19 ){
+                 request.setAttribute("mensaje", "Solo se permiten prestamos de  8:00 - 19:00");
+            request.setAttribute("tipoMensaje", "error");
+                throw new Exception ("Solo se permiten prestamos de 8:00 - 19:00");
+            }
+            // 3. Registrar préstamo
+            controller.createLoanMaterial(idMaterial, idUser, loanDate, returnDate, status);
+
+            System.out.println("[SvLoanMaterial] OK | boleta=" + boleta 
+                + " idMaterial=" + idMaterial + " status=" + status);
+
+            request.setAttribute("mensaje", "Préstamo registrado correctamente");
+            request.setAttribute("tipoMensaje", "success");
+            request.getRequestDispatcher("LoanMaterial.jsp").forward(request, response);
             
-            controller.createLoanMaterial(
-                    idMaterial,
-                    idUser,
-                    loanDate,
-                    returnDate,
-                    status
-            );
-            
-            response.sendRedirect("SvLoanMaterial?success=true");
-        }catch(Exception e){
+        } catch (Exception e) {
+            // Si tu Controller lanza error (ej. "Stock insuficiente" o "Usuario no encontrado")
+             System.out.println("[SvLoanMaterial] ERROR | " + e.getMessage());
             e.printStackTrace();
-            response.sendRedirect("SvLoanMaterial?error=true");
+            request.setAttribute("mensaje", "Error al registrar prestamo");
+            request.setAttribute("tipoMensaje", "error");
+            request.getRequestDispatcher("LoanMaterial.jsp").forward(request, response);
         }
     }
 

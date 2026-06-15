@@ -5,6 +5,7 @@
 package com.equipo1.servlets;
 
 import com.equipo1.entities.Book;
+import com.equipo1.entities.Student;
 import com.equipo1.logic.Controller;
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -33,22 +34,9 @@ public class SvLoanBook extends HttpServlet {
      * @throws ServletException if a servlet-specific error occurs
      * @throws IOException if an I/O error occurs
      */
+    Controller controller = new Controller();
     protected void processRequest(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
-        response.setContentType("text/html;charset=UTF-8");
-        try (PrintWriter out = response.getWriter()) {
-            /* TODO output your page here. You may use following sample code. */
-            out.println("<!DOCTYPE html>");
-            out.println("<html>");
-            out.println("<head>");
-            out.println("<title>Servlet SvLoanBook</title>");
-            out.println("</head>");
-            out.println("<body>");
-            out.println("<h1>Servlet SvLoanBook at " + request.getContextPath() + "</h1>");
-            out.println("</body>");
-            out.println("</html>");
-        }
-    }
+            throws ServletException, IOException {    }
 
     // <editor-fold defaultstate="collapsed" desc="HttpServlet methods. Click on the + sign on the left to edit the code.">
     /**
@@ -62,7 +50,7 @@ public class SvLoanBook extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        Controller controller = new Controller();
+       
         
         List<Book> books = controller.getAvailableBooks();
         System.out.println("Libros: " + books.size());
@@ -79,37 +67,63 @@ public class SvLoanBook extends HttpServlet {
      * @throws ServletException if a servlet-specific error occurs
      * @throws IOException if an I/O error occurs
      */
-    @Override
+   @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        //processRequest(request, response);
-        try{
-            int idBook = Integer.parseInt(request.getParameter("id_book"));
-            int idUser = Integer.parseInt(request.getParameter("id_user"));
-            LocalDate returnDate = LocalDate.parse(request.getParameter("return_date"));
-            LocalDateTime loanDate = LocalDateTime.now();
-            String status = "ACTIVO";
-
-            Controller controller = new Controller();
-
-            controller.createLoanBook(
-                    idBook,
-                    idUser,
-                    loanDate,
-                    returnDate,
-                    status
-            );
-
-            response.sendRedirect("SvLoanBook?success=true");
+        
+        try {
+            // 1. Recibir datos del JSP
+            String boleta = request.getParameter("boleta");
+            Student student = controller.findStudentByBoleta(boleta);
+            if(student == null){
+                throw new Exception ("No existe alumno con boleta:" + boleta);
+            }
+            int idUser = student.getUsers().getIdUser();
             
-        }catch(Exception e){
-            e.printStackTrace();
-            response.sendRedirect("SvLoanBook?error=true");
-        }
-        
-        
-    }
+            int idBook = Integer.parseInt(request.getParameter("id_book"));
+            String status = request.getParameter("status");
+            
+            // 2. Convertir la fecha que viene del input type="date"
+            String returnDateStr = request.getParameter("return_date");
+            LocalDate returnDate = LocalDate.parse(returnDateStr); // Convierte "2026-06-15" a objeto Date
+            
+            // Fecha actual de préstamo
+            LocalDateTime loanDate = LocalDateTime.now();
+            
+             java.time.DayOfWeek day = loanDate.getDayOfWeek();
+            
+            if(day ==   java.time.DayOfWeek.SATURDAY || day ==  java.time.DayOfWeek.SUNDAY){
+                 request.setAttribute("mensaje", "Solo se permiten prestamos de  8:00 - 19:00");
+            request.setAttribute("tipoMensaje", "error");
+                throw new Exception("Solo se permiten prestamos de lunes a vienes");
+            }
 
+            int hour = LocalDateTime.now().getHour();
+            if(hour < 8 || hour >= 19 ){
+                request.setAttribute("mensaje", "Solo se permiten prestamos de  8:00 - 19:00");
+            request.setAttribute("tipoMensaje", "error");
+                throw new Exception ("Solo se permiten prestamos de 8:00 - 19:00");
+            }
+            // 3. Llamar al controlador con los datos reales
+            
+            request.setAttribute("fullname", student.getUsers().getFullname());
+            request.setAttribute("return_date", returnDate);
+            request.setAttribute("email", student.getUsers().getEmail());
+            controller.createLoanBook(idBook, idUser, loanDate, returnDate, status);
+            
+            System.out.println("[SvLoanBook] OK - Préstamo registrado | boleta=" + boleta + " idBook=" + idBook + " status=" + status);
+            
+            request.setAttribute("mensaje", "Préstamo registrado correctamente");
+            request.setAttribute("tipoMensaje", "success");
+            request.getRequestDispatcher("LoanBook.jsp").forward(request, response);            
+        } catch (Exception e) {
+             System.out.println("[SvLoanBook] ERROR | " + e.getMessage());
+            e.printStackTrace();
+            request.setAttribute("mensaje", "Error al registrar prestamo");
+            request.setAttribute("tipoMensaje", "error");
+            request.getRequestDispatcher("LoanBook.jsp").forward(request, response);
+        }
+    }
     /**
      * Returns a short description of the servlet.
      *

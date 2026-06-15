@@ -4,26 +4,21 @@
     Author     : XPxTBxLLX
 --%>
 
-<%
-    response.setHeader("Cache-Control", "no-cache, no store, multi-revalidate");
-    response.setHeader("Pragma", "no cache");
-    response.setDateHeader("Expires", 0);
-    
-    String role =
-        (String) session.getAttribute("role");
-
-    if(role == null || !role.equals("ADMIN")){
-
-        response.sendRedirect("Login.jsp");
-
-        return;
-    }
-%>
-
 <%@page import="com.equipo1.entities.Users"%>
 <%
     Users user = (Users) session.getAttribute("user");
+    String role = (String) session.getAttribute("role");
+
+    if (user == null || role == null || !role.equals("ADMIN")) {
+        response.sendRedirect("Login.jsp");
+        return;
+    }
+
+    response.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+    response.setHeader("Pragma", "no-cache");
+    response.setDateHeader("Expires", 0);
 %>
+
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <!DOCTYPE html>
@@ -35,7 +30,8 @@
         <title>JSP Page ADMIN</title>
     </head>
     <body>
-        <div class="escom-header">
+
+<div class="escom-header">
     <h1>ACCESCOM</h1>
     <p>Escuela Superior de Cómputo - IPN</p>
 </div>
@@ -49,28 +45,28 @@
 
     <div class="admin-menu">
 
-        <a href="url" class="admin-card">
+        <a href="RegisterUser.jsp" class="admin-card">
             Registrar usuario
         </a>
 
-        <a href="url" class="admin-card">
+        <a href="EditUser.jsp" class="admin-card">
             Modificar usuario
         </a>
 
-        <a href="url" class="admin-card">
+        <a href="RegisterBook.jsp" class="admin-card">
             Registrar libro
         </a>
 
-        <a href="url" class="admin-card">
+        <a href="EditBook.jsp" class="admin-card">
             Modificar libro
         </a>
 
-        <a href="url" class="admin-card">
-            Registrar material
+        <a href="RegisterMaterial.jsp" class="admin-card">
+            Registrar material de laboratorio
         </a>
 
-        <a href="url" class="admin-card">
-            Modificar material
+        <a href="EditMaterial.jsp" class="admin-card">
+            Modificar material de laboratorio
         </a>
 
     </div>
@@ -82,8 +78,10 @@
     </div>
 
 </div>
+
 <div class="escom-footer">
     <p>ACCESCOM © 2026 - Instituto Politécnico Nacional</p>
 </div>
+
 </body>
 </html>

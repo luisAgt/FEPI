@@ -1,27 +1,50 @@
-<%-- 
-    Document   : LoanBook
-    Created on : 20 may 2026, 10:14:37 p.m.
-    Author     : XPxTBxLLX
---%>
-
+<%@page import="com.equipo1.entities.Users"%>
 <%@page import="com.equipo1.entities.Book"%>
 <%@page import="java.util.List"%>
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
+
+<%
+    Users user = (Users) session.getAttribute("user");
+    String role = (String) session.getAttribute("role");
+
+    if (user == null || role == null || !role.equals("LIBRARIAN")) {
+        response.sendRedirect("Login.jsp");
+        return;
+    }
+
+    response.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+    response.setHeader("Pragma", "no-cache");
+    response.setDateHeader("Expires", 0);
+%>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
-    <title>BIBLIOTECA</title>
+    <title>Biblioteca</title>
 </head>
+
 <body>
+
 <div class="escom-header">
     <h1>ACCESCOM</h1>
     <p>Escuela Superior de Cómputo - IPN</p>
 </div>
+
 <div class="container mt-4">
+
+    <% String mensaje = (String) request.getAttribute("mensaje");
+       String tipoMensaje = (String) request.getAttribute("tipoMensaje");
+       if (mensaje != null) { %>
+
+        <div class="alert alert-<%= "success".equals(tipoMensaje) ? "success" : "danger" %>">
+            <%= mensaje %>
+        </div>
+
+    <% } %>
 
     <div class="admin-header">
         <h1>Préstamo de Libros</h1>
@@ -36,28 +59,35 @@
                 <input
                     type="text"
                     name="id_user"
-                    id="qrInput"
+                    id="boleta"
                     class="form-control"
                     placeholder="Escanea tu credencial"
-                    readonly
                     autofocus>
+            </div>
+
+            <div class="mb-3">
+                <button type="button"
+                        onclick="searchStudent()"
+                        class="btn btn-secondary">
+                    Buscar
+                </button>
             </div>
 
             <div class="mb-3">
                 <label class="form-label">Nombre Completo</label>
                 <input
                     type="text"
+                    id="fullname"
                     class="form-control"
-                    placeholder="Nombre Completo"
                     readonly>
             </div>
 
             <div class="mb-3">
-                <label class="form-label">Boleta</label>
+                <label class="form-label">Correo</label>
                 <input
                     type="text"
+                    id="email"
                     class="form-control"
-                    placeholder="Boleta"
                     readonly>
             </div>
 
@@ -66,8 +96,7 @@
                 <input
                     type="text"
                     name="status"
-                    class="form-control"
-                    placeholder="Estatus">
+                    class="form-control">
             </div>
 
             <div class="mb-3">
@@ -96,12 +125,12 @@
                         List<Book> books =
                                 (List<Book>) request.getAttribute("books");
 
-                        if(books != null){
-                            for(Book b : books){
+                        if (books != null) {
+                            for (Book b : books) {
                     %>
 
                     <option value="<%= b.getIdBook()%>">
-                        <%= b.getTittle() %>
+                        <%= b.getTittle()%>
                     </option>
 
                     <%
@@ -121,11 +150,37 @@
     </div>
 
 </div>
+
 <div class="escom-footer">
     <p>ACCESCOM © 2026 - Instituto Politécnico Nacional</p>
 </div>
-<div class="escom-footer">
-    <p>ACCESCOM © 2026 - Instituto Politécnico Nacional</p>
-</div>
+
+<script>
+function searchStudent() {
+    var boleta = document.getElementById("boleta").value.trim();
+
+    if (boleta === "") {
+        alert("Ingresa una boleta");
+        return;
+    }
+
+    fetch("SvGetBoleta?boleta=" + encodeURIComponent(boleta))
+        .then(res => res.json())
+        .then(data => {
+            if (data.found) {
+                document.getElementById("fullname").value = data.fullname;
+                document.getElementById("email").value = data.email;
+            } else {
+                document.getElementById("fullname").value = "No encontrado";
+                document.getElementById("email").value = "";
+                alert("No existe alumno con esa boleta");
+            }
+        })
+        .catch(() => {
+            alert("Error al conectar con el servidor");
+        });
+}
+</script>
+
 </body>
 </html>

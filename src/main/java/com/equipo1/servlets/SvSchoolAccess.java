@@ -4,13 +4,10 @@
  */
 package com.equipo1.servlets;
 
-import com.equipo1.dto.CredentialData;
 import com.equipo1.entities.Student;
 import com.equipo1.entities.Users;
 import com.equipo1.logic.Controller;
-import com.equipo1.services.DAEExtractor;
 import java.io.IOException;
-import java.io.PrintWriter;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -27,6 +24,7 @@ import javax.servlet.http.HttpServletResponse;
 @WebServlet(name = "SvSchoolAccess", urlPatterns = {"/SvSchoolAccess"})
 public class SvSchoolAccess extends HttpServlet {
 
+    Controller controller = new Controller();
     /**
      * Processes requests for both HTTP <code>GET</code> and <code>POST</code>
      * methods.
@@ -37,21 +35,7 @@ public class SvSchoolAccess extends HttpServlet {
      * @throws IOException if an I/O error occurs
      */
     protected void processRequest(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
-        response.setContentType("text/html;charset=UTF-8");
-//        try (PrintWriter out = response.getWriter()) {
-            /* TODO output your page here. You may use following sample code. */
-//            out.println("<!DOCTYPE html>");
-//            out.println("<html>");
-//            out.println("<head>");
-//            out.println("<title>Servlet SvSchoolAccess</title>");
-//            out.println("</head>");
-//            out.println("<body>");
-//            out.println("<h1>Servlet SvSchoolAccess at " + request.getContextPath() + "</h1>");
-//            out.println("</body>");
-//            out.println("</html>");
-//        }
-    }
+            throws ServletException, IOException {    }
 
     // <editor-fold defaultstate="collapsed" desc="HttpServlet methods. Click on the + sign on the left to edit the code.">
     /**
@@ -84,8 +68,7 @@ public class SvSchoolAccess extends HttpServlet {
         //processRequest(request, response);
         try{
            String boleta = request.getParameter("boleta");
-
-            Controller controller = new Controller();
+           
             Student student = controller.findStudentByBoleta(boleta);
 
             if (student == null) {
@@ -112,16 +95,18 @@ public class SvSchoolAccess extends HttpServlet {
             request.setAttribute("date_a",    checkDate);
             request.setAttribute("birthdate", user.getBirthdate());
             request.setAttribute("gate",      gate);
-
+            System.out.println("[SvSchoolAccess] OK | boleta=" + boleta + " access=" + access +  "puerta= " + gate );
+            request.setAttribute("mensaje", "Acceso registrado correctamente");
+            request.setAttribute("tipoMensaje", "success");
             request.getRequestDispatcher("SchoolAccess.jsp").forward(request, response);
         }catch(Exception e){
             e.printStackTrace();
             
-            request.setAttribute("error", "No se pudo procesar");
-            
+             System.out.println("[SvSchoolAccess] ERROR | " + e.getMessage());
+            e.printStackTrace();            
+            request.setAttribute("mensaje", "Error al registrar acceso");
+            request.setAttribute("tipoMensaje", "error");
             request.getRequestDispatcher("SchoolAccess.jsp").forward(request, response);
-            
-            
         }
     }
 

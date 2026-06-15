@@ -1,21 +1,21 @@
 <%-- 
     Document   : SchoolAccess
-    Created on : 20 may 2026, 5:14:17 p.m.
+    Created on : 20 may 2026, 5:14:17 p.m.
     Author     : XPxTBxLLX
 --%>
+<%@page import="com.equipo1.entities.Users"%>
 <%
-String error =
-    (String) request.getAttribute("error");
+    Users user = (Users) session.getAttribute("user");
+    String role = (String) session.getAttribute("role");
 
-if(error != null){
-%>
+    if (user == null || role == null || !role.equals("ADMIN")) {
+        response.sendRedirect("Login.jsp");
+        return;
+    }
 
-<div class="alert alert-danger">
-    <%= error %>
-</div>
-
-<%
-}
+    response.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+    response.setHeader("Pragma", "no-cache");
+    response.setDateHeader("Expires", 0);
 %>
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
@@ -24,16 +24,29 @@ if(error != null){
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
-                <link rel="stylesheet" href="css/style.css">
-    <title name=" school_access">School Access</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <title>School Access</title>
 </head>
+
 <body>
 
     <div class="escom-header">
         <h1>ACCESCOM</h1>
         <p>Escuela Superior de Cómputo - IPN</p>
     </div>
+
+    <% String mensaje = (String) request.getAttribute("mensaje");
+       String tipoMensaje = (String) request.getAttribute("tipoMensaje");
+       if (mensaje != null) { %>
+
+    <div class="container mt-3">
+        <div class="alert <%= "success".equals(tipoMensaje) ? "alert-success" : "alert-danger" %>">
+            <%= mensaje %>
+        </div>
+    </div>
+
+    <% } %>
 
     <div class="admin-container">
 

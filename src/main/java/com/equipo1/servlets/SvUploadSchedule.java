@@ -42,6 +42,7 @@ import org.apache.pdfbox.text.PDFTextStripper;
 @MultipartConfig
 public class SvUploadSchedule extends HttpServlet {
 
+    Controller controller = new Controller();
     /**
      * Processes requests for both HTTP <code>GET</code> and <code>POST</code>
      * methods.
@@ -134,7 +135,6 @@ public class SvUploadSchedule extends HttpServlet {
         String boleta = boletaM.group(1);
         System.out.println("Boleta extraída: " + boleta);
 
-        Controller controller = new Controller();
         Student student = controller.findStudentByBoleta(boleta);
         if (student == null) {
             throw new Exception("No existe alumno con boleta: " + boleta);
@@ -237,8 +237,12 @@ public class SvUploadSchedule extends HttpServlet {
                 }
             }
         }
-        
-        response.sendRedirect("SvSubjects");
+        System.out.println("[SvUploadSchedule] OK | boleta=" + boleta + " materias procesadas=" + blocks.size());
+        request.setAttribute("mensaje", "Horario registrado correctamente");
+        request.setAttribute("tipoMensaje", "success");
+        request.getRequestDispatcher("SvSubjects.jsp").forward(request, response);
+
+
 //       List<Enrollment> enrolls = controller.findEnrollmentByStudent(student.getIdStudent());
 //       
 //       request.setAttribute("enrollments", enrolls);
@@ -246,9 +250,11 @@ public class SvUploadSchedule extends HttpServlet {
 //        request.getRequestDispatcher("Subjects.jsp").forward(request, response);
 
     } catch (Exception e) {
+         System.out.println("[SvUploadSchedule] ERROR | " + e.getMessage());
         e.printStackTrace();
-        request.setAttribute("error", e.getMessage());
-        request.getRequestDispatcher("Subjects.jsp").forward(request, response);
+        request.setAttribute("mensaje", e.getMessage());
+        request.setAttribute("tipoMensaje", "error");
+        request.getRequestDispatcher("SvSubjects.jsp").forward(request, response);
     }
 }
 

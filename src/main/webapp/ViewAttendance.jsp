@@ -4,9 +4,23 @@
     Author     : XPxTBxLLX
 --%>
 
+<%@page import="com.equipo1.entities.Users"%>
 <%@ page contentType="text/html;charset=UTF-8" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
+<%
+    Users user = (Users) session.getAttribute("user");
+    String role = (String) session.getAttribute("role");
+
+    if (user == null || role == null || !role.equals("STUDENT")) {
+        response.sendRedirect("Login.jsp");
+        return;
+    }
+
+    response.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+    response.setHeader("Pragma", "no-cache");
+    response.setDateHeader("Expires", 0);
+%>
 <!DOCTYPE html>
 <html>
 <head>
@@ -15,10 +29,12 @@
     <title>Mis Asistencias</title>
 </head>
 <body>
+
     <div class="escom-header">
-    <h1>ACCESCOM</h1>
-    <p>Escuela Superior de Cómputo - IPN</p>
-</div>
+        <h1>ACCESCOM</h1>
+        <p>Escuela Superior de Cómputo - IPN</p>
+    </div>
+
     <div class="admin-header">
         <h1>Mis Asistencias</h1>
     </div>
@@ -41,7 +57,7 @@
                 </tr>
                 <c:forEach var="att" items="${attendances}">
                     <tr>
-                        <td><fmt:formatDate value="${att.checkDate}" 
+                        <td><fmt:formatDate value="${att.checkDate}"
                                 pattern="dd/MM/yyyy HH:mm"/></td>
                         <td>${att.idEnrollment.idSchedule.idSubject.name}</td>
                         <td>${att.idEnrollment.idSchedule.idGroup.aGroup}</td>
@@ -53,12 +69,14 @@
     </c:choose>
 
     <div class="text-center mt-4">
-        <a href="index.jsp" class="btn btn-secondary">
+        <a href="Student.jsp" class="btn btn-secondary">
             Volver
         </a>
     </div>
+
     <div class="escom-footer">
-    <p>ACCESCOM © 2026 - Instituto Politécnico Nacional</p>
-</div>
+        <p>ACCESCOM © 2026 - Instituto Politécnico Nacional</p>
+    </div>
+
 </body>
 </html>

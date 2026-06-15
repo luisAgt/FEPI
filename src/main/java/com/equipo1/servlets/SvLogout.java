@@ -63,7 +63,10 @@ public class SvLogout extends HttpServlet {
         HttpSession session = request.getSession(false);
         
         if(session != null){
+            System.out.println("[SvLogout] OK | cerrando sesion.");
             session.invalidate();
+        } else{
+            System.out.println("[SvLogout] WARN | intento de logout sin sesion activa");
         }
         
         response.sendRedirect("Login.jsp?success=logout");

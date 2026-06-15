@@ -4,26 +4,21 @@
     Author     : XPxTBxLLX
 --%>
 
-<%
-    response.setHeader("Cache-Control", "no-cache, no store, multi-revalidate");
-    response.setHeader("Pragma", "no cache");
-    response.setDateHeader("Expires", 0);
-    
-    String role =
-        (String) session.getAttribute("role");
-
-    if(role == null || !role.equals("STUDENT")){
-
-        response.sendRedirect("Login.jsp");
-
-        return;
-    }
-%>
-
 <%@page import="com.equipo1.entities.Users"%>
 <%
-    Users user = (Users) session.getAttribute("user");
+   Users user = (Users) session.getAttribute("user");
+    String role = (String) session.getAttribute("role");
+
+    if (user == null || role == null || !role.equals("STUDENT")) {
+        response.sendRedirect("Login.jsp");
+        return;
+    }
+
+    response.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+    response.setHeader("Pragma", "no-cache");
+    response.setDateHeader("Expires", 0);
 %>
+
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <!DOCTYPE html>
@@ -35,15 +30,17 @@
         <title>JSP Page Student</title>
     </head>
     <body>
-        <div class="escom-header">
+
+<div class="escom-header">
     <h1>ACCESCOM</h1>
     <p>Escuela Superior de Cómputo - IPN</p>
 </div>
+
 <div class="admin-container">
 
     <div class="admin-header">
         <h1>Portal del Estudiante</h1>
-        <h3>Bienvenid@, <%=user.getFullname()%></h3>
+        <h2>Bienvenid@, <%=user.getFullname()%></h2>
     </div>
 
     <div class="admin-menu">
@@ -56,8 +53,8 @@
             Ver asistencias
         </a>
 
-        <a href="url" class="admin-card">
-            Modificar datos personales
+        <a href="SvUpdateEmail" class="admin-card">
+            Modificar correo
         </a>
 
     </div>
@@ -69,8 +66,10 @@
     </div>
 
 </div>
+
 <div class="escom-footer">
     <p>ACCESCOM © 2026 - Instituto Politécnico Nacional</p>
 </div>
+
 </body>
 </html>

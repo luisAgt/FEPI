@@ -16,7 +16,8 @@ import javax.persistence.Query;
  * @author XPxTBxLLX
  */
 public class UsersJpaController {
-    private EntityManagerFactory emf = Persistence.createEntityManagerFactory("AccescomPU");
+    private EntityManagerFactory emf = EMFSingleton.getEMF();
+    //private EntityManagerFactory emf = Persistence.createEntityManagerFactory("AccescomPU");
 
     public EntityManager getEntityManager() {
         return emf.createEntityManager();
@@ -118,4 +119,33 @@ public class UsersJpaController {
             em.close();
         }
     }
+    
+    public void updateEmail(int idUser, String newEmail) throws Exception {
+        EntityManager em = getEntityManager();
+        try {
+            em.getTransaction().begin();
+            Users user = em.find(Users.class, idUser);
+            if (user == null) throw new Exception("Usuario no encontrado");
+            user.setEmail(newEmail);
+            em.getTransaction().commit();
+            System.out.println("[UsersJPA] Email actualizado: idUser=" + idUser);
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) em.getTransaction().rollback();
+            throw e;
+        } finally {
+            em.close();
+        }
+    }
+    
+    public long countByRole(String role) {
+    EntityManager em = getEntityManager();
+    try {
+        return (Long) em.createQuery(
+            "SELECT COUNT(u) FROM Users u WHERE u.role = :role")
+            .setParameter("role", role)
+            .getSingleResult();
+    } finally {
+        em.close();
+    }
+}
 }

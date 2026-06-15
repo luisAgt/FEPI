@@ -33,6 +33,7 @@ import javax.servlet.http.HttpSession;
 @WebServlet(name = "SvAttendance", urlPatterns = {"/SvAttendance"})
 public class SvAttendance extends HttpServlet {
 
+    Controller controller = new Controller();
     /**
      * Processes requests for both HTTP <code>GET</code> and <code>POST</code>
      * methods.
@@ -54,7 +55,6 @@ public class SvAttendance extends HttpServlet {
             return;
         }
 
-        Controller controller = new Controller();
         List<Attendance> attendances = controller.findAttendanceByStudent(student);
 
         request.setAttribute("attendances", attendances);
@@ -68,21 +68,7 @@ public class SvAttendance extends HttpServlet {
 }
     
     protected void processRequest(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
-        response.setContentType("text/html;charset=UTF-8");
-        try (PrintWriter out = response.getWriter()) {
-            /* TODO output your page here. You may use following sample code. */
-            out.println("<!DOCTYPE html>");
-            out.println("<html>");
-            out.println("<head>");
-            out.println("<title>Servlet Attendance</title>");
-            out.println("</head>");
-            out.println("<body>");
-            out.println("<h1>Servlet Attendance at " + request.getContextPath() + "</h1>");
-            out.println("</body>");
-            out.println("</html>");
-        }
-    }
+            throws ServletException, IOException {    }
 
     // <editor-fold defaultstate="collapsed" desc="HttpServlet methods. Click on the + sign on the left to edit the code.">
     /**
@@ -98,7 +84,6 @@ public class SvAttendance extends HttpServlet {
         throws ServletException, IOException {        
         try {
             String boleta = request.getParameter("boleta");
-            Controller controller = new Controller();
 
             // ── 1. Buscar estudiante ──────────────────────────────────────────
             Student student = controller.findStudentByBoleta(boleta);
@@ -113,7 +98,7 @@ public class SvAttendance extends HttpServlet {
             LocalTime nowTime   = now.toLocalTime();
             //LocalTime     nowTime   = now.toLocalTime();
             String        todayDay  = now.getDayOfWeek().getDisplayName(
-                                        TextStyle.FULL, Locale.forLanguageTag("es-MX"))
+                                        TextStyle.FULL, new Locale("es", "MX"))
                                         .toUpperCase(); // "LUNES", "MARTES", etc.
 
             // Normalizar: quitar acentos para coincidir con BD
@@ -165,14 +150,18 @@ public class SvAttendance extends HttpServlet {
             // ── 6. Registrar Attendance ───────────────────────────────────────
             controller.createAttendance(student, activeEnrollment,
                                         Timestamp.valueOf(now), status);
-            System.out.println("Asistencia registrada: " + boleta + " " + status);
+            System.out.println("[SvAttendance] OK | boleta=" + boleta + " status=" + status);
 
-            request.setAttribute("mensaje", "Asistencia registrada: " + status);
+            request.setAttribute("mensaje", "Asistencia registrado correctamente");
+            request.setAttribute("tipoMensaje", "success");
             request.getRequestDispatcher("Attendance.jsp").forward(request, response);
 
         } catch (Exception e) {
+             System.out.println("[SvAttendance] ERROR | " + e.getMessage());
             e.printStackTrace();
-            request.setAttribute("error", e.getMessage());
+            request.setAttribute("error", "Error al procesar asistencia");
+           request.setAttribute("mensaje", e.getMessage());
+            request.setAttribute("tipoMensaje", "error");
             request.getRequestDispatcher("Attendance.jsp").forward(request, response);
         }
     }
