@@ -29,106 +29,341 @@
 <head>
     <title>Actualizar Estatus de Préstamo</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="p-4">
-    <h2>Actualizar Estatus de Préstamo</h2>
+<body>
 
-    <%-- Buscador --%>
-    <form action="SvUpdateLoan" method="GET" class="d-flex gap-2 mb-4">
-        <input type="text" name="boleta" class="form-control w-25"
-               placeholder="Boleta del estudiante"
-               value="<%= boleta != null ? boleta : "" %>" required>
-        <button type="submit" class="btn btn-primary">Buscar</button>
-    </form>
+    <div class="escom-header">
+        <h1>ACCESCOM</h1>
+        <p>Escuela Superior de Cómputo - IPN</p>
+    </div>
 
-    <% String msg = (String) request.getAttribute("mensaje");
-       if (msg != null) { %>
-    <div class="alert alert-<%= request.getAttribute("tipoMensaje") %>"><%= msg %></div>
-    <% } %>
+    <div class="container mt-4">
 
-    <% if (loanBooks != null) { %>
+        <div class="admin-header">
+            <h1>Actualizar Estatus de Préstamo</h1>
+            <h3>Gestión de préstamos activos</h3>
+        </div>
 
-    <%-- Préstamos de libros --%>
-    <% if("LIBRARIAN".equals(role)){%>
-    <h4>Préstamos de Libros</h4>
-    <% if (loanBooks.isEmpty()) { %>
-        <p class="text-muted">No hay préstamos de libros para esta boleta.</p>
-    <% } else { %>
-    <table class="table table-bordered table-striped mb-4">
-        <thead class="table-dark">
-            <tr>
-                <th>#</th><th>Libro</th><th>Fecha Préstamo</th>
-                <th>Fecha Devolución</th><th>Estatus Actual</th><th>Cambiar Estatus</th>
-            </tr>
-        </thead>
-        <tbody>
-            <% for (LoanBook lb : loanBooks) { %>
-            <tr>
-                <td><%= lb.getIdLoanBook() %></td>
-                <td><%= lb.getIdBook().getTittle() %></td>
-                <td><%= lb.getLoanDate() %></td>
-                <td><%= lb.getReturnDate() %></td>
-                <td><%= lb.getStatus() %></td>
-                <td>
-                    <form action="SvUpdateLoan" method="POST" class="d-flex gap-2">
-                        <input type="hidden" name="tipo"   value="book">
-                        <input type="hidden" name="id"     value="<%= lb.getIdLoanBook() %>">
-                        <input type="hidden" name="boleta" value="<%= boleta %>">
-                        <select name="status" class="form-select form-select-sm">
-                            <option value="ACTIVE"   <%= "ACTIVE".equals(lb.getStatus())   ? "selected" : "" %>>Activo</option>
-                            <option value="LATE"     <%= "LATE".equals(lb.getStatus())     ? "selected" : "" %>>Tarde</option>
-                            <option value="OUTDATED" <%= "OUTDATED".equals(lb.getStatus()) ? "selected" : "" %>>Desfasado</option>
-                        </select>
-                        <button type="submit" class="btn btn-sm btn-warning">Guardar</button>
-                    </form>
-                </td>
-            </tr>
+        <!-- Buscador -->
+        <div class="upload-card mb-4">
+
+            <h4>Buscar Estudiante</h4>
+
+            <form action="SvUpdateLoan" method="GET" class="d-flex gap-2">
+
+                <input
+                    type="text"
+                    name="boleta"
+                    class="form-control"
+                    placeholder="Boleta del estudiante"
+                    value="<%= boleta != null ? boleta : "" %>"
+                    required>
+
+                <button
+                    type="submit"
+                    class="btn btn-primary">
+                    Buscar
+                </button>
+
+            </form>
+
+        </div>
+
+        <% String msg = (String) request.getAttribute("mensaje");
+           if (msg != null) { %>
+
+        <div class="alert alert-<%= request.getAttribute("tipoMensaje") %>">
+            <%= msg %>
+        </div>
+
+        <% } %>
+
+        <% if (loanBooks != null) { %>
+
+        <!-- PRESTAMOS LIBROS -->
+        <% if("LIBRARIAN".equals(role)){ %>
+
+        <div class="admin-header">
+            <h3>Préstamos de Libros</h3>
+        </div>
+
+        <% if (loanBooks.isEmpty()) { %>
+
+            <div class="alert alert-info">
+                No hay préstamos de libros para esta boleta.
+            </div>
+
+        <% } else { %>
+
+        <div class="custom-table mb-4">
+
+            <table class="table table-hover mb-0">
+
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Libro</th>
+                        <th>Fecha Préstamo</th>
+                        <th>Fecha Devolución</th>
+                        <th>Estatus Actual</th>
+                        <th>Cambiar Estatus</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <% for (LoanBook lb : loanBooks) { %>
+
+                    <tr>
+
+                        <td><%= lb.getIdLoanBook() %></td>
+                        <td><%= lb.getIdBook().getTittle() %></td>
+                        <td><%= lb.getLoanDate() %></td>
+                        <td><%= lb.getReturnDate() %></td>
+
+                        <td>
+
+                            <%
+                            String status = lb.getStatus();
+
+                            if("ACTIVE".equals(status)){
+                            %>
+
+                                <span class="badge bg-success">Activo</span>
+
+                            <%
+                            }else if("LATE".equals(status)){
+                            %>
+
+                                <span class="badge bg-warning text-dark">Tarde</span>
+
+                            <%
+                            }else{
+                            %>
+
+                                <span class="badge bg-danger">Desfasado</span>
+
+                            <%
+                            }
+                            %>
+
+                        </td>
+
+                        <td>
+
+                            <form action="SvUpdateLoan" method="POST" class="d-flex gap-2">
+
+                                <input type="hidden" name="tipo" value="book">
+
+                                <input
+                                    type="hidden"
+                                    name="id"
+                                    value="<%= lb.getIdLoanBook() %>">
+
+                                <input
+                                    type="hidden"
+                                    name="boleta"
+                                    value="<%= boleta %>">
+
+                                <select
+                                    name="status"
+                                    class="form-select form-select-sm">
+
+                                    <option value="ACTIVE"
+                                        <%= "ACTIVE".equals(lb.getStatus()) ? "selected" : "" %>>
+                                        Activo
+                                    </option>
+
+                                    <option value="LATE"
+                                        <%= "LATE".equals(lb.getStatus()) ? "selected" : "" %>>
+                                        Tarde
+                                    </option>
+
+                                    <option value="OUTDATED"
+                                        <%= "OUTDATED".equals(lb.getStatus()) ? "selected" : "" %>>
+                                        Desfasado
+                                    </option>
+
+                                </select>
+
+                                <button
+                                    type="submit"
+                                    class="btn btn-warning btn-sm">
+                                    Guardar
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                    </tr>
+
+                    <% } %>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <% } %>
+        <% } %>
+
+        <!-- PRESTAMOS MATERIALES -->
+        <% if("ANALOGIC".equals(role)){ %>
+
+        <div class="admin-header">
+            <h3>Préstamos de Materiales</h3>
+        </div>
+
+        <% if (loanMaterials.isEmpty()) { %>
+
+            <div class="alert alert-info">
+                No hay préstamos de materiales para esta boleta.
+            </div>
+
+        <% } else { %>
+
+        <div class="custom-table mb-4">
+
+            <table class="table table-hover mb-0">
+
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Material</th>
+                        <th>Fecha Préstamo</th>
+                        <th>Fecha Devolución</th>
+                        <th>Estatus Actual</th>
+                        <th>Cambiar Estatus</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <% for (LoanMaterial lm : loanMaterials) { %>
+
+                    <tr>
+
+                        <td><%= lm.getIdLoanMaterial() %></td>
+                        <td><%= lm.getIdLabMaterial().getMaterialName() %></td>
+                        <td><%= lm.getLoanDate() %></td>
+                        <td><%= lm.getReturnDate() %></td>
+
+                        <td>
+
+                            <%
+                            String statusMat = lm.getStatus();
+
+                            if("Activo".equals(statusMat)){
+                            %>
+
+                                <span class="badge bg-success">Activo</span>
+
+                            <%
+                            }else if("Tarde".equals(statusMat)){
+                            %>
+
+                                <span class="badge bg-warning text-dark">Tarde</span>
+
+                            <%
+                            }else{
+                            %>
+
+                                <span class="badge bg-danger">Desfasado</span>
+
+                            <%
+                            }
+                            %>
+
+                        </td>
+
+                        <td>
+
+                            <form action="SvUpdateLoan" method="POST" class="d-flex gap-2">
+
+                                <input type="hidden" name="tipo" value="material">
+
+                                <input
+                                    type="hidden"
+                                    name="id"
+                                    value="<%= lm.getIdLoanMaterial() %>">
+
+                                <input
+                                    type="hidden"
+                                    name="boleta"
+                                    value="<%= boleta %>">
+
+                                <select
+                                    name="status"
+                                    class="form-select form-select-sm">
+
+                                    <option value="Activo"
+                                        <%= "Activo".equals(lm.getStatus()) ? "selected" : "" %>>
+                                        Activo
+                                    </option>
+
+                                    <option value="Tarde"
+                                        <%= "Tarde".equals(lm.getStatus()) ? "selected" : "" %>>
+                                        Tarde
+                                    </option>
+
+                                    <option value="Desfasado"
+                                        <%= "Desfasado".equals(lm.getStatus()) ? "selected" : "" %>>
+                                        Desfasado
+                                    </option>
+
+                                </select>
+
+                                <button
+                                    type="submit"
+                                    class="btn btn-warning btn-sm">
+                                    Guardar
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                    </tr>
+
+                    <% } %>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <% } %>
+        <% } %>
+
+        <% } %>
+
+        <div class="text-center mt-4">
+
+            <% if("LIBRARIAN".equals(role)){ %>
+
+                <a href="Librarian.jsp" class="btn btn-secondary">
+                    Regresar
+                </a>
+
+            <% } else { %>
+
+                <a href="Analogic.jsp" class="btn btn-secondary">
+                    Regresar
+                </a>
+
             <% } %>
-        </tbody>
-    </table>
-    <% } %>
-    <% } %>
 
-    <%-- Préstamos de materiales --%>
-    <% if("ANALOGIC".equals(role)){ %>
-    <h4>Préstamos de Materiales</h4>
-    <% if (loanMaterials.isEmpty()) { %>
-        <p class="text-muted">No hay préstamos de materiales para esta boleta.</p>
-    <% } else { %>
-    <table class="table table-bordered table-striped">
-        <thead class="table-dark">
-            <tr>
-                <th>#</th><th>Material</th><th>Fecha Préstamo</th>
-                <th>Fecha Devolución</th><th>Estatus Actual</th><th>Cambiar Estatus</th>
-            </tr>
-        </thead>
-        <tbody>
-            <% for (LoanMaterial lm : loanMaterials) { %>
-            <tr>
-                <td><%= lm.getIdLoanMaterial() %></td>
-                <td><%= lm.getIdLabMaterial().getMaterialName() %></td>
-                <td><%= lm.getLoanDate() %></td>
-                <td><%= lm.getReturnDate() %></td>
-                <td><%= lm.getStatus() %></td>
-                <td>
-                    <form action="SvUpdateLoan" method="POST" class="d-flex gap-2">
-                        <input type="hidden" name="tipo"   value="material">
-                        <input type="hidden" name="id"     value="<%= lm.getIdLoanMaterial() %>">
-                        <input type="hidden" name="boleta" value="<%= boleta %>">
-                        <select name="status" class="form-select form-select-sm">
-                            <option value="Activo"    <%= "Activo".equals(lm.getStatus())    ? "selected" : "" %>>Activo</option>
-                            <option value="Tarde"     <%= "Tarde".equals(lm.getStatus())     ? "selected" : "" %>>Tarde</option>
-                            <option value="Desfasado" <%= "Desfasado".equals(lm.getStatus()) ? "selected" : "" %>>Desfasado</option>
-                        </select>
-                        <button type="submit" class="btn btn-sm btn-warning">Guardar</button>
-                    </form>
-                </td>
-            </tr>
-            <% } %>
-        </tbody>
-    </table>
-    <% } %>
-<% } %>
-    <% } %>
+        </div>
+
+    </div>
+
+    <div class="escom-footer">
+        <p>ACCESCOM © 2026 - Instituto Politécnico Nacional</p>
+    </div>
+
 </body>
 </html>

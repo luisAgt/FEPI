@@ -19,72 +19,198 @@
 <head>
     <title>Modificar Libro</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="container mt-5">
-    <h2>Modificar Libro Existente</h2>
-    <div>
-        <% String mensaje = (String) request.getAttribute("mensaje");
+<body>
+    <div class="escom-header">
+    <h1>ACCESCOM</h1>
+    <p>Escuela Superior de Cómputo - IPN</p>
+</div>
+
+<div class="container mt-4">
+
+    <div class="admin-header">
+        <h1>Modificar Libro</h1>
+    </div>
+
+    <% String mensaje = (String) request.getAttribute("mensaje");
        String tipoMensaje = (String) request.getAttribute("tipoMensaje");
+
        if (mensaje != null) { %>
-        <div style="padding:10px; margin:10px 0; border-radius:5px;
-             background-color: <%= "success".equals(tipoMensaje) ? "#d4edda" : "#f8d7da" %>;
-             color: <%= "success".equals(tipoMensaje) ? "#155724" : "#721c24" %>;">
+
+        <div class="alert <%= "success".equals(tipoMensaje)
+                ? "alert-success"
+                : "alert-danger" %>">
             <%= mensaje %>
         </div>
-    <% } %>
-    </div>
-    <form action="SvEditBook" method="GET" class="mb-4">
-        <label>Ingrese ID del Libro a buscar:</label>
-        <div class="input-group">
-            <input type="number" name="id_book_search" class="form-control" required>
-            <button type="submit" class="btn btn-primary">Buscar</button>
-        </div>
-    </form>
 
-    <hr>
+    <% } %>
+
+    <div class="upload-card mb-4">
+
+        <h4>Buscar Libro</h4>
+
+        <form action="SvEditBook" method="GET">
+
+            <div class="input-group">
+
+                <input
+                    type="number"
+                    name="id_book_search"
+                    class="form-control"
+                    placeholder="Ingrese ID del libro"
+                    required>
+
+                <button
+                    type="submit"
+                    class="btn btn-primary">
+                    Buscar
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
 
     <%
-        Book bookToEdit = (Book) request.getAttribute("bookToEdit");
+        Book bookToEdit =
+                (Book) request.getAttribute("bookToEdit");
+
         if (bookToEdit != null) {
     %>
+
+    <div class="upload-card">
+
+        <h4>Datos del Libro</h4>
+
         <form action="SvEditBook" method="POST">
+
             <div class="mb-3">
-                <label>ID Libro:</label>
-                <input type="number" name="id_book" value="<%= bookToEdit.getIdBook() %>" class="form-control" readonly>
+                <label class="form-label">ID Libro</label>
+
+                <input
+                    type="number"
+                    name="id_book"
+                    value="<%= bookToEdit.getIdBook() %>"
+                    class="form-control"
+                    readonly>
             </div>
+
             <div class="mb-3">
-                <label>Título:</label>
-                <input type="text" name="tittle" value="<%= bookToEdit.getTittle() %>" class="form-control" required>
+                <label class="form-label">Título</label>
+
+                <input
+                    type="text"
+                    name="tittle"
+                    value="<%= bookToEdit.getTittle() %>"
+                    class="form-control"
+                    required>
             </div>
+
             <div class="mb-3">
-                <label>Editorial:</label>
-                <input type="text" name="editorial" value="<%= bookToEdit.getEditorial() %>" class="form-control" required>
+                <label class="form-label">Editorial</label>
+
+                <input
+                    type="text"
+                    name="editorial"
+                    value="<%= bookToEdit.getEditorial() %>"
+                    class="form-control"
+                    required>
             </div>
+
             <div class="mb-3">
-                <label>Edición:</label>
-                <input type="number" name="edition" value="<%= bookToEdit.getEdition() %>" class="form-control" required>
+                <label class="form-label">Edición</label>
+
+                <input
+                    type="number"
+                    name="edition"
+                    value="<%= bookToEdit.getEdition() %>"
+                    class="form-control"
+                    required>
             </div>
+
             <div class="mb-3">
-                <label>Autor:</label>
-                <input type="text" name="author" value="<%= bookToEdit.getAuthor() %>" class="form-control" required>
+                <label class="form-label">Autor</label>
+
+                <input
+                    type="text"
+                    name="author"
+                    value="<%= bookToEdit.getAuthor() %>"
+                    class="form-control"
+                    required>
             </div>
+
             <div class="mb-3">
-                <label>Stock (Inventario):</label>
-                <input type="number" name="stock" value="<%= bookToEdit.getStock() %>" class="form-control" required>
+                <label class="form-label">Stock</label>
+
+                <input
+                    type="number"
+                    name="stock"
+                    value="<%= bookToEdit.getStock() %>"
+                    class="form-control"
+                    min="0"
+                    required>
             </div>
+
             <div class="mb-3">
-                <label>Estatus (Actual: <b><%= bookToEdit.getStatus() %></b>):</label>
-                <select name="status" class="form-select" required>
-                    <option value="<%= bookToEdit.getStatus() %>">-- Mantener estatus actual --</option>
-                    <option value="DISPONIBLE">Disponible</option>
-                    <option value="AGOTADO">Agotado</option>
-                    <option value="MANTENIMIENTO">En Mantenimiento</option>
+
+                <label class="form-label">
+                    Estatus Actual:
+                    <strong><%= bookToEdit.getStatus() %></strong>
+                </label>
+
+                <select
+                    name="status"
+                    class="form-select"
+                    required>
+
+                    <option value="<%= bookToEdit.getStatus() %>">
+                        Mantener estatus actual
+                    </option>
+
+                    <option value="DISPONIBLE">
+                        Disponible
+                    </option>
+
+                    <option value="AGOTADO">
+                        Agotado
+                    </option>
+
+                    <option value="MANTENIMIENTO">
+                        En mantenimiento
+                    </option>
+
                 </select>
+
             </div>
-            
-            <button type="submit" class="btn btn-warning">Actualizar Libro</button>
-            <a href="Admin.jsp" class="btn btn-danger">Cancelar</a>
+
+            <div class="d-flex gap-2">
+
+                <button
+                    type="submit"
+                    class="btn btn-warning">
+                    Actualizar Libro
+                </button>
+
+                <a
+                    href="Admin.jsp"
+                    class="btn btn-danger">
+                    Cancelar
+                </a>
+
+            </div>
+
         </form>
+
+    </div>
+
     <% } %>
+
+</div>
+
+<div class="escom-footer">
+    <p>ACCESCOM © 2026 - Instituto Politécnico Nacional</p>
+</div>
 </body>
 </html>

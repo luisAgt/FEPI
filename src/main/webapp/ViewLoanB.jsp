@@ -25,14 +25,31 @@
 <html>
 <head>
     <title>Préstamos de Libros</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
-</head>
-<body class="p-4">
-    <h2>Préstamos de Libros</h2>
-    <a href="LoanBook.jsp" class="btn btn-primary mb-3">Nuevo Préstamo</a>
 
-    <table class="table table-bordered table-striped">
-        <thead class="table-dark">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="escom-header">
+    <h1>ACCESCOM</h1>
+    <p>Escuela Superior de Cómputo - IPN</p>
+</div>
+
+<div class="container mt-4">
+
+    <div class="admin-header">
+        <h1>Préstamos de Libros</h1>
+    </div>
+
+    <div class="mb-3">
+        <a href="LoanBook.jsp" class="btn btn-primary">
+            Nuevo Préstamo
+        </a>
+    </div>
+
+    <table class="table table-striped table-hover custom-table">
+        <thead>
             <tr>
                 <th># Préstamo</th>
                 <th>Título</th>
@@ -62,13 +79,26 @@
                 <td><%= loan.getReturnDate() %></td>
                 <td><%= loan.getStatus() %></td>
             </tr>
-            <%  }
-                } else { %>
+            <%
+                    }
+                } else {
+            %>
             <tr>
-                <td colspan="9" class="text-center">No hay préstamos registrados</td>
+                <td colspan="9" class="text-center">
+                    No hay préstamos registrados
+                </td>
             </tr>
-            <% } %>
+            <%
+                }
+            %>
         </tbody>
     </table>
+
+</div>
+
+<div class="escom-footer">
+    <p>ACCESCOM © 2026 - Instituto Politécnico Nacional</p>
+</div>
+
 </body>
 </html>

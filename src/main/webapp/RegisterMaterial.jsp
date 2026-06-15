@@ -18,40 +18,118 @@
 <head>
     <title>Registrar Material</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="container mt-5">
-    <h2>Registrar Nuevo Material de Laboratorio</h2>
-    <div>
-        <% String mensaje = (String) request.getAttribute("mensaje");
+<body>
+    <div class="escom-header">
+    <h1>ACCESCOM</h1>
+    <p>Escuela Superior de Cómputo - IPN</p>
+</div>
+
+<div class="container mt-4">
+
+    <div class="admin-header">
+        <h1>Registrar Nuevo Material</h1>
+    </div>
+
+    <% String mensaje = (String) request.getAttribute("mensaje");
        String tipoMensaje = (String) request.getAttribute("tipoMensaje");
        if (mensaje != null) { %>
-        <div style="padding:10px; margin:10px 0; border-radius:5px;
-             background-color: <%= "success".equals(tipoMensaje) ? "#d4edda" : "#f8d7da" %>;
-             color: <%= "success".equals(tipoMensaje) ? "#155724" : "#721c24" %>;">
+
+        <div class="alert <%= "success".equals(tipoMensaje)
+                ? "alert-success"
+                : "alert-danger" %>">
             <%= mensaje %>
         </div>
+
     <% } %>
+
+    <div class="upload-card">
+
+        <form action="SvRegisterMaterial" method="POST">
+
+            <div class="mb-3">
+                <label class="form-label">
+                    Nombre del Material
+                </label>
+                <input
+                    type="text"
+                    name="name"
+                    class="form-control"
+                    required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">
+                    Stock Inicial
+                </label>
+                <input
+                    type="number"
+                    name="stock"
+                    class="form-control"
+                    min="0"
+                    required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">
+                    Descripción
+                </label>
+                <input
+                    type="text"
+                    name="description"
+                    class="form-control"
+                    required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">
+                    Estatus
+                </label>
+                <select
+                    name="status"
+                    class="form-select"
+                    required>
+
+                    <option value="DISPONIBLE">
+                        Disponible
+                    </option>
+
+                    <option value="AGOTADO">
+                        Agotado
+                    </option>
+
+                    <option value="MANTENIMIENTO">
+                        En mantenimiento
+                    </option>
+
+                </select>
+            </div>
+
+            <div class="d-flex gap-2">
+
+                <button
+                    type="submit"
+                    class="btn btn-success">
+                    Guardar Material
+                </button>
+
+                <a
+                    href="Admin.jsp"
+                    class="btn btn-danger">
+                    Cancelar
+                </a>
+
+            </div>
+
+        </form>
+
     </div>
-    <form action="SvRegisterMaterial" method="POST">
-        <div class="mb-3">
-            <label>Nombre del Material:</label>
-            <input type="text" name="name" class="form-control" required>
-        </div>
-        <div class="mb-3">
-            <label>Stock Inicial:</label>
-            <input type="number" name="stock" class="form-control" required>
-        </div>
-        <div class="mb-3">
-            <label>Descripcion: </label>
-            <input type="text" name="description" class="form-control" required>
-        </div>
-        <div class="mb-3">
-            <label>Status: </label>
-            <input type="text" name="status" class="form-control" required>
-        </div>
-        
-        <button type="submit" class="btn btn-primary">Guardar</button>
-        <a href="Admin.jsp" class="btn btn-danger">Cancelar</a>
-    </form>
+
+</div>
+
+<div class="escom-footer">
+    <p>ACCESCOM © 2026 - Instituto Politécnico Nacional</p>
+</div>
 </body>
 </html>
